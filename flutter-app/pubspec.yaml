@@ -1,0 +1,47 @@
+name: meilox
+description: "MeiloX cross-platform port — Flutter + Liquid Glass"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  liquid_glass_widgets: ^1.28.0
+  crypto: ^3.0.8
+  http: ^1.7.0
+  pointycastle: ^4.0.0
+  shared_preferences: ^2.5.6
+  cupertino_ui: ^1.1.8
+  material_ui: ^1.13.0
+  sensors_plus: ^7.1.1
+  flutter_svg: ^2.6.0
+  quickjs: ^1.0.1
+  archive: ^4.0.0
+  ffi: ^2.1.0
+  path: ^1.9.0
+  qr: ^4.0.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/icons/sf/
+    - assets/plugin_compat/
+    - assets/plugins/netease/
+    - assets/native/linux-x64/
+    - assets/native/windows-x64/
+  fonts:
+    - family: NotoSansSC
+      fonts:
+        - asset: assets/fonts/NotoSansSC-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/NotoSansSC-Bold.ttf
+          weight: 700

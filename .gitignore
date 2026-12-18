@@ -1,0 +1,26 @@
+# ---- 内部工作文件（不属于项目本身） --------------------------------------
+/HANDOVER.md
+/wip-uncommitted.patch
+/rules/
+/misc/
+/flutter-app/.box-agent-scratch/
+/flutter-app/.claude/
+/flutter-app/AGENTS.md
+/flutter-app/CLAUDE.md
+
+# ---- 本地获取的第三方内容 ------------------------------------------------
+# mpv Windows 发行版（第三方二进制，约 124 MB），按 README 自行下载
+/flutter-app/third_party/mpv/
+# 第三方参考截图（来自原版站点与其它仓库的文档）
+/flutter-app/docs/ui_audit/reference_screenshots/
+
+# ---- 构建产物与工具缓存 --------------------------------------------------
+/flutter-app/build/
+/flutter-app/.dart_tool/
+/flutter-app/.flutter-plugins-dependencies
+/flutter-app/windows/flutter/ephemeral/
+/flutter-app/linux/flutter/ephemeral/
+/flutter-app/android/.gradle/
+/flutter-app/android/local.properties
+/flutter-app/android/key.properties
+*.log

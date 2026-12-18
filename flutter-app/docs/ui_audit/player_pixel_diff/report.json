@@ -1,0 +1,47 @@
+{
+  "pairs": [
+    {
+      "name": "phone",
+      "reference": "/workspace/yeyu-glass-migration/参照图/melox-screenshots/iphone_4.png",
+      "reference_size": [
+        886,
+        1902
+      ],
+      "screenshot": "/tmp/tour_cmp/player_390x844.png",
+      "screenshot_original_size": [
+        390,
+        844
+      ],
+      "mae_0_255": 43.92,
+      "rmse_0_255": 58.73,
+      "psnr_db": 12.75,
+      "ssim_gray": 0.6478,
+      "ssim_color": 0.6358,
+      "edge_iou": 0.002,
+      "mean_luma_reference": 92.07,
+      "mean_luma_screenshot": 68.52
+    },
+    {
+      "name": "tablet",
+      "reference": "/workspace/yeyu-glass-migration/参照图/melox-screenshots/ipad_player.png",
+      "reference_size": [
+        1400,
+        1050
+      ],
+      "screenshot": "/tmp/tour_cmp/player_1180x820.png",
+      "screenshot_original_size": [
+        1180,
+        820
+      ],
+      "mae_0_255": 53.38,
+      "rmse_0_255": 63.13,
+      "psnr_db": 12.13,
+      "ssim_gray": 0.0843,
+      "ssim_color": 0.0784,
+      "edge_iou": 0.0059,
+      "mean_luma_reference": 47.26,
+      "mean_luma_screenshot": 22.65
+    }
+  ],
+  "note": "Different songs/artwork/lyrics than the original capture; pixel errors measure visual divergence, not content identity."
+}

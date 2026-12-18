@@ -1,0 +1,73 @@
+# 逐页验收表
+
+判定口径：G1 专用页面实现（router 直接映射到独立 widget，无通用骨架）；G2 数据源（真实接口 / 本地状态 / 登录态明确提示）；G3 源码规格卡（见 specs/）；G4 截图（本轮抽样：浅色 25 页 / 深色 10 页 / 平板 8 页，其余以 — 标注）；G5 交互核对（有状态控件可操作）；G6 动画（沿用原版弹簧换算 tokens/motion）；G7 证据登记。
+
+| 路由 | 页面类 | G1 | G2 | G3 | G4 截图 | G5 交互 | G6 动画 | G7 登记 | 备注 |
+|---|---|---|---|---|---|---|---|---|---|
+| `home` | `HomePage` | ✓ | 真实接口/本地状态 | ✓ | ✓✓✓ | ✓ | ✓ | ✓ | 有原版对照图 |
+| `library` | `LibraryPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | ✓✓✓ | ✓ | ✓ | ✓ | 有原版对照图 |
+| `library_category` | `LibraryCategoryPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | TrueFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `find_music` | `ExplorePage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | ✓✓✓ | ✓ | ✓ | ✓ | 有原版对照图 |
+| `playlist_category` | `PlaylistCategoryPage` | ✓ | 真实接口/本地状态 | ✓ | TrueFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `search_result` | `SearchResultPage` | ✓ | 真实接口/本地状态 | ✓ | ✓✓✓ | ✓ | ✓ | ✓ | 有原版对照图 |
+| `playlist` | `PlaylistPage` | ✓ | 真实接口/本地状态 | ✓ | ✓✓✓ | ✓ | ✓ | ✓ | 有原版对照图 |
+| `setting` | `SettingsRootPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | ✓✓✓ | ✓ | ✓ | ✓ | 有原版对照图 |
+| `setting/content` | `ContentSettingsPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | TrueFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `account/login` | `AccountLoginPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | FalseFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `account/web_login` | `AccountWebLoginPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | FalseFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `account/pc_qr_login` | `AccountPcQrLoginPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | FalseFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `account/home` | `AccountHomePage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | TrueTrueFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `account/musician` | `AccountMusicianPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | FalseFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `account/security` | `AccountSecurityPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | FalseFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `account/security/bindings` | `AccountBindingsPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | FalseFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `account/security/devices` | `AccountDevicesPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | FalseFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `account/security/authorizations` | `AccountDevicesPage(tab=1)` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | FalseFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `account/security/web` | `AccountSecurityWebPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | FalseFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `account/connections` | `AccountConnectionsPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | FalseFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `account/listening_rank` | `AccountListeningRankPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | FalseFalseFalse | ✓ | ✓ | ✓ | 有原版对照图 |
+| `account/listening_stats` | `AccountListeningStatsPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | TrueFalseFalse | ✓ | ✓ | ✓ | 有原版对照图 |
+| `setting/appearance/liquid-glass` | `LiquidGlassSettingsPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | TrueFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `setting/appearance` | `AppearanceSettingsPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | ✓✓✓ | ✓ | ✓ | ✓ | 有原版对照图 |
+| `setting/general` | `GeneralSettingsPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | FalseFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `setting/general/local-mcp` | `LocalMcpSettingsPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | FalseFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `setting/lyrics` | `LyricsSettingsPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | FalseFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `setting/play` | `PlaySettingsPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | FalseFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `setting/equalizer` | `EqualizerSettingsPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | FalseFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `setting/download` | `DownloadSettingsPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | FalseFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `setting/storage` | `StorageSettingsPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | FalseFalseFalse | ✓ | ✓ | ✓ | 有原版对照图 |
+| `setting/sources` | `SourceManagementPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | TrueFalseFalse | ✓ | ✓ | ✓ | 有原版对照图 |
+| `setting/sources/market` | `SourceMarketPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | FalseFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `setting/sources/plugin` | `SourcePluginSettingsPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | FalseFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `source/content` | `SourceContentPage` | ✓ | 真实接口/本地状态 | ✓ | FalseFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `source/artist/songs` | `SourceArtistSongsPage` | ✓ | 真实接口/本地状态 | ✓ | FalseFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `source/artist/albums` | `SourceArtistAlbumsPage` | ✓ | 真实接口/本地状态 | ✓ | FalseFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `source/account` | `SourceAccountPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | FalseFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `source/playlist/create` | `SourcePlaylistEditorPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | FalseFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `source/playlist/edit` | `SourcePlaylistEditorPage(edit)` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | FalseFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `source/playlist/picker` | `SourcePlaylistPickerPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | FalseFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `download_manage` | `DownloadManagePage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | TrueFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `local_music` | `LocalMusicPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | TrueFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `local_songs` | `LocalSongListPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | FalseFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `everyday` | `EverydayPage` | ✓ | 真实接口/本地状态 | ✓ | TrueFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `album` | `AlbumPage` | ✓ | 真实接口/本地状态 | ✓ | TrueFalseFalse | ✓ | ✓ | ✓ | 有原版对照图 |
+| `artist` | `ArtistPage` | ✓ | 真实接口/本地状态 | ✓ | TrueFalseFalse | ✓ | ✓ | ✓ | 有原版对照图 |
+| `artist-info` | `ArtistInfoPage` | ✓ | 真实接口/本地状态 | ✓ | FalseFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `artist-songs` | `ArtistSongsPage` | ✓ | 真实接口/本地状态 | ✓ | FalseFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `artist-albums` | `ArtistAlbumsPage` | ✓ | 真实接口/本地状态 | ✓ | FalseFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `history` | `HistoryPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | FalseFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `podcasts` | `PodcastsPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | TrueFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `podcast` | `PodcastDetailPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | FalseFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `cloud_music` | `CloudMusicPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | TrueFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `search` | `SearchLandingPage` | ✓ | 真实接口/本地状态 | ✓ | TrueTrueFalse | ✓ | ✓ | ✓ | 有原版对照图 |
+| `private_messages` | `PrivateMessagesPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | FalseFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `official_messages` | `OfficialMessagesPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | FalseFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `private_message` | `PrivateConversationPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | FalseFalseFalse | ✓ | ✓ | ✓ | 有原版对照图 |
+| `message_contacts` | `MessageContactsPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | FalseFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `listen_together` | `ListenTogetherPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | FalseFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `song_recognition` | `SongRecognitionPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | FalseFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `comment` | `CommentPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | TrueFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `song_wiki` | `SongWikiPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | TrueFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `test` | `TestPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | FalseFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `about` | `AboutPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | FalseFalseFalse | ✓ | ✓ | ✓ | 有原版对照图 |
+| `log` | `LogPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | FalseFalseFalse | ✓ | ✓ | ✓ | 无原版截图，仅源码+本版截图 |
+| `player` | `PlayerPage` | ✓ | 登录态/本地状态（无账号时明确提示） | ✓ | ✓✓✓ | ✓ | ✓ | ✓ | 有原版对照图 |

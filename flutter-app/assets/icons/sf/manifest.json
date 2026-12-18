@@ -1,0 +1,3868 @@
+{
+ "source": "MeiloX glasmio-icons assets/glasmio/sfcompose/*.sfc (index.sfc/names.sfc)",
+ "generator": "tools/sfc_export.py",
+ "note": "Canonical CoreGlyphs outlines exported to SVG; regular weight master (outlineMasters[1]).",
+ "count": 239,
+ "aliases": {
+  "a": "character",
+  "ac": "air.conditioner",
+  "arrow.2.circlepath": "arrow.trianglehead.2.clockwise.rotate.90",
+  "arrow.triangle.2.circlepath": "arrow.trianglehead.2.clockwise.rotate.90",
+  "chevron.left.slash.chevron.right": "chevron.left.forwardslash.chevron.right",
+  "circle.bottomthird.split": "sleep",
+  "circle.lefthalf.fill": "circle.lefthalf.filled",
+  "doc.on.clipboard": "document.on.clipboard",
+  "doc.on.doc": "document.on.document",
+  "line.horizontal.3": "line.3.horizontal",
+  "line.horizontal.3.decrease": "line.3.horizontal.decrease",
+  "mic": "microphone",
+  "music.house": "music.note.house",
+  "music.house.fill": "music.note.house.fill",
+  "music.mic": "microphone.dynamic.on.stand",
+  "music.microphone": "microphone.dynamic.on.stand",
+  "note": "pad.header",
+  "number": "number.sign",
+  "person.crop.circle.badge.exclam": "person.crop.circle.badge.exclamationmark",
+  "rectangle.3.offgrid": "rectangle.3.group",
+  "rectangle.bottomthird.inset.fill": "inset.filled.bottomthird.rectangle",
+  "rectangle.bottomthird.inset.filled": "inset.filled.bottomthird.rectangle",
+  "smiley": "face.smiling",
+  "speaker.1.fill": "speaker.wave.1.fill",
+  "speaker.2.fill": "speaker.wave.2.fill",
+  "speaker.3.fill": "speaker.wave.3.fill",
+  "square.3.stack.3d": "square.3.layers.3d",
+  "terminal": "apple.terminal",
+  "volume": "speaker",
+  "volume.1.fill": "speaker.wave.1.fill",
+  "volume.2.fill": "speaker.wave.2.fill",
+  "volume.3.fill": "speaker.wave.3.fill",
+  "volume.slash.fill": "speaker.slash.fill",
+  "waveform.and.magnifyingglass": "waveform.badge.magnifyingglass"
+ },
+ "symbols": {
+  "air.conditioner": {
+   "file": "air.conditioner.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    737.0,
+    2470.0,
+    1179.0
+   ]
+  },
+  "angle": {
+   "file": "angle.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    648.0,
+    1794.0,
+    1357.0
+   ]
+  },
+  "apple.terminal": {
+   "file": "apple.terminal.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    598.0,
+    1855.0,
+    1458.0
+   ]
+  },
+  "arrow.backward": {
+   "file": "arrow.backward.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    726.0,
+    1455.0,
+    1200.0
+   ]
+  },
+  "arrow.clockwise": {
+   "file": "arrow.clockwise.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    392.0,
+    1396.0,
+    1692.0
+   ]
+  },
+  "arrow.counterclockwise": {
+   "file": "arrow.counterclockwise.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    392.0,
+    1396.0,
+    1692.0
+   ]
+  },
+  "arrow.down": {
+   "file": "arrow.down.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    582.0,
+    1200.0,
+    1489.0
+   ]
+  },
+  "arrow.down.circle": {
+   "file": "arrow.down.circle.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    519.0,
+    1615.0,
+    1614.0
+   ]
+  },
+  "arrow.down.circle.fill": {
+   "file": "arrow.down.circle.fill.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    519.0,
+    1615.0,
+    1614.0
+   ]
+  },
+  "arrow.forward": {
+   "file": "arrow.forward.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    726.0,
+    1455.0,
+    1200.0
+   ]
+  },
+  "arrow.left": {
+   "file": "arrow.left.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    726.0,
+    1455.0,
+    1200.0
+   ]
+  },
+  "arrow.left.and.right": {
+   "file": "arrow.left.and.right.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    836.0,
+    1563.0,
+    980.0
+   ]
+  },
+  "arrow.right": {
+   "file": "arrow.right.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    726.0,
+    1455.0,
+    1200.0
+   ]
+  },
+  "arrow.trianglehead.2.clockwise.rotate.90": {
+   "file": "arrow.trianglehead.2.clockwise.rotate.90.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    -30.0,
+    519.0,
+    1955.0,
+    1614.0
+   ]
+  },
+  "arrow.up": {
+   "file": "arrow.up.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    582.0,
+    1200.0,
+    1489.0
+   ]
+  },
+  "arrow.up.arrow.down": {
+   "file": "arrow.up.arrow.down.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    550.0,
+    1876.0,
+    1553.0
+   ]
+  },
+  "arrow.up.circle.fill": {
+   "file": "arrow.up.circle.fill.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    519.0,
+    1615.0,
+    1614.0
+   ]
+  },
+  "arrow.up.right": {
+   "file": "arrow.up.right.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    191.0,
+    746.0,
+    1175.0,
+    1172.0
+   ]
+  },
+  "arrow.uturn.backward": {
+   "file": "arrow.uturn.backward.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    585.0,
+    1488.0,
+    1484.0
+   ]
+  },
+  "arrow.uturn.backward.circle": {
+   "file": "arrow.uturn.backward.circle.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    519.0,
+    1615.0,
+    1614.0
+   ]
+  },
+  "arrowshape.turn.up.right": {
+   "file": "arrowshape.turn.up.right.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    189.0,
+    598.0,
+    1709.0,
+    1456.0
+   ]
+  },
+  "at": {
+   "file": "at.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    527.0,
+    1627.0,
+    1669.0
+   ]
+  },
+  "backward": {
+   "file": "backward.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    29.0,
+    719.0,
+    2174.0,
+    1214.0
+   ]
+  },
+  "backward.fill": {
+   "file": "backward.fill.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    29.0,
+    719.0,
+    2174.0,
+    1214.0
+   ]
+  },
+  "bell": {
+   "file": "bell.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    159.0,
+    509.0,
+    1492.0,
+    1634.0
+   ]
+  },
+  "bell.slash": {
+   "file": "bell.slash.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    44.0,
+    457.0,
+    1761.0,
+    1761.0
+   ]
+  },
+  "bold": {
+   "file": "bold.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    767.0,
+    949.0,
+    1118.0
+   ]
+  },
+  "bolt.fill": {
+   "file": "bolt.fill.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    211.0,
+    393.0,
+    1131.0,
+    1854.0
+   ]
+  },
+  "book": {
+   "file": "book.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    585.0,
+    1758.0,
+    1481.0
+   ]
+  },
+  "book.pages": {
+   "file": "book.pages.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    83.0,
+    287.0,
+    1564.0,
+    2005.0
+   ]
+  },
+  "bubble.left.and.bubble.right": {
+   "file": "bubble.left.and.bubble.right.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    411.0,
+    2311.0,
+    1834.0
+   ]
+  },
+  "calendar": {
+   "file": "calendar.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    598.0,
+    1568.0,
+    1458.0
+   ]
+  },
+  "camera": {
+   "file": "camera.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    546.0,
+    1944.0,
+    1510.0
+   ]
+  },
+  "cat": {
+   "file": "cat.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    379.0,
+    2203.0,
+    1896.0
+   ]
+  },
+  "character": {
+   "file": "character.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    747.0,
+    958.0,
+    1158.0
+   ]
+  },
+  "chart.bar.xaxis": {
+   "file": "chart.bar.xaxis.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    598.0,
+    1760.0,
+    1458.0
+   ]
+  },
+  "checklist": {
+   "file": "checklist.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    535.0,
+    1772.0,
+    1586.0
+   ]
+  },
+  "checklist.rtl": {
+   "file": "checklist.rtl.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    535.0,
+    1772.0,
+    1586.0
+   ]
+  },
+  "checkmark": {
+   "file": "checkmark.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    676.0,
+    1374.0,
+    1354.0
+   ]
+  },
+  "checkmark.circle": {
+   "file": "checkmark.circle.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    519.0,
+    1615.0,
+    1614.0
+   ]
+  },
+  "checkmark.circle.fill": {
+   "file": "checkmark.circle.fill.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    519.0,
+    1615.0,
+    1614.0
+   ]
+  },
+  "checkmark.shield": {
+   "file": "checkmark.shield.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    548.0,
+    1322.0,
+    1598.0
+   ]
+  },
+  "chevron.backward": {
+   "file": "chevron.backward.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    100.0,
+    629.0,
+    784.0,
+    1394.0
+   ]
+  },
+  "chevron.down": {
+   "file": "chevron.down.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    974.0,
+    1395.0,
+    784.0
+   ]
+  },
+  "chevron.forward": {
+   "file": "chevron.forward.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    300.0,
+    629.0,
+    784.0,
+    1394.0
+   ]
+  },
+  "chevron.left": {
+   "file": "chevron.left.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    100.0,
+    629.0,
+    784.0,
+    1394.0
+   ]
+  },
+  "chevron.left.forwardslash.chevron.right": {
+   "file": "chevron.left.forwardslash.chevron.right.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    573.0,
+    2233.0,
+    1508.0
+   ]
+  },
+  "chevron.right": {
+   "file": "chevron.right.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    300.0,
+    629.0,
+    784.0,
+    1394.0
+   ]
+  },
+  "chevron.up": {
+   "file": "chevron.up.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    898.0,
+    1395.0,
+    784.0
+   ]
+  },
+  "chevron.up.chevron.down": {
+   "file": "chevron.up.chevron.down.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    564.0,
+    1045.0,
+    1524.0
+   ]
+  },
+  "circle": {
+   "file": "circle.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    519.0,
+    1615.0,
+    1614.0
+   ]
+  },
+  "circle.dotted": {
+   "file": "circle.dotted.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    524.0,
+    1612.0,
+    1604.0
+   ]
+  },
+  "circle.grid.2x2.fill": {
+   "file": "circle.grid.2x2.fill.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    580.0,
+    1492.0,
+    1492.0
+   ]
+  },
+  "circle.lefthalf.filled": {
+   "file": "circle.lefthalf.filled.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    519.0,
+    1615.0,
+    1614.0
+   ]
+  },
+  "circlebadge.2": {
+   "file": "circlebadge.2.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    726.0,
+    1636.0,
+    1200.0
+   ]
+  },
+  "clear": {
+   "file": "clear.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    598.0,
+    1457.0,
+    1458.0
+   ]
+  },
+  "clock": {
+   "file": "clock.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    519.0,
+    1615.0,
+    1614.0
+   ]
+  },
+  "clock.fill": {
+   "file": "clock.fill.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    519.0,
+    1615.0,
+    1614.0
+   ]
+  },
+  "cloud": {
+   "file": "cloud.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    701.0,
+    1880.0,
+    1249.0
+   ]
+  },
+  "command": {
+   "file": "command.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    585.0,
+    1482.0,
+    1478.0
+   ]
+  },
+  "cylinder.split.1x2": {
+   "file": "cylinder.split.1x2.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    486.0,
+    1372.0,
+    1680.0
+   ]
+  },
+  "display": {
+   "file": "display.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    553.0,
+    1892.0,
+    1604.0
+   ]
+  },
+  "document.on.clipboard": {
+   "file": "document.on.clipboard.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    333.0,
+    1613.0,
+    1984.0
+   ]
+  },
+  "document.on.document": {
+   "file": "document.on.document.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    333.0,
+    1613.0,
+    1984.0
+   ]
+  },
+  "dot.radiowaves.left.and.right": {
+   "file": "dot.radiowaves.left.and.right.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    607.0,
+    2104.0,
+    1440.0
+   ]
+  },
+  "ellipsis": {
+   "file": "ellipsis.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    1171.0,
+    1504.0,
+    310.0
+   ]
+  },
+  "eraser": {
+   "file": "eraser.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    147.0,
+    506.0,
+    1638.0,
+    1640.0
+   ]
+  },
+  "exclamationmark": {
+   "file": "exclamationmark.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    587.0,
+    249.0,
+    1495.0
+   ]
+  },
+  "exclamationmark.circle.fill": {
+   "file": "exclamationmark.circle.fill.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    519.0,
+    1615.0,
+    1614.0
+   ]
+  },
+  "exclamationmark.triangle": {
+   "file": "exclamationmark.triangle.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    160.0,
+    578.0,
+    1650.0,
+    1493.0
+   ]
+  },
+  "eye": {
+   "file": "eye.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    160.0,
+    651.0,
+    2164.0,
+    1352.0
+   ]
+  },
+  "eyedropper": {
+   "file": "eyedropper.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    180.0,
+    483.0,
+    1694.0,
+    1682.0
+   ]
+  },
+  "face.smiling": {
+   "file": "face.smiling.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    519.0,
+    1615.0,
+    1614.0
+   ]
+  },
+  "flag": {
+   "file": "flag.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    241.0,
+    545.0,
+    1419.0,
+    1563.0
+   ]
+  },
+  "fn": {
+   "file": "fn.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    747.0,
+    1284.0,
+    1166.0
+   ]
+  },
+  "folder": {
+   "file": "folder.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    596.0,
+    1793.0,
+    1450.0
+   ]
+  },
+  "forward": {
+   "file": "forward.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    719.0,
+    2173.0,
+    1214.0
+   ]
+  },
+  "forward.fill": {
+   "file": "forward.fill.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    719.0,
+    2173.0,
+    1214.0
+   ]
+  },
+  "function": {
+   "file": "function.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    747.0,
+    2129.0,
+    1158.0
+   ]
+  },
+  "gauge.with.dots.needle.33percent": {
+   "file": "gauge.with.dots.needle.33percent.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    519.0,
+    1615.0,
+    1614.0
+   ]
+  },
+  "gear": {
+   "file": "gear.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    417.0,
+    1820.0,
+    1820.0
+   ]
+  },
+  "gearshape": {
+   "file": "gearshape.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    481.0,
+    1693.0,
+    1690.0
+   ]
+  },
+  "globe": {
+   "file": "globe.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    519.0,
+    1615.0,
+    1614.0
+   ]
+  },
+  "headphones": {
+   "file": "headphones.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    484.0,
+    1615.0,
+    1692.0
+   ]
+  },
+  "heart": {
+   "file": "heart.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    622.0,
+    1574.0,
+    1461.0
+   ]
+  },
+  "heart.circle.fill": {
+   "file": "heart.circle.fill.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    519.0,
+    1615.0,
+    1614.0
+   ]
+  },
+  "heart.fill": {
+   "file": "heart.fill.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    622.0,
+    1574.0,
+    1461.0
+   ]
+  },
+  "house": {
+   "file": "house.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    493.0,
+    1910.0,
+    1666.0
+   ]
+  },
+  "house.fill": {
+   "file": "house.fill.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    493.0,
+    1910.0,
+    1666.0
+   ]
+  },
+  "icloud": {
+   "file": "icloud.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    563.0,
+    1999.0,
+    1389.0
+   ]
+  },
+  "icloud.fill": {
+   "file": "icloud.fill.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    563.0,
+    1999.0,
+    1389.0
+   ]
+  },
+  "infinity": {
+   "file": "infinity.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    842.0,
+    2086.0,
+    968.0
+   ]
+  },
+  "info": {
+   "file": "info.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    220.0,
+    515.0,
+    785.0,
+    1521.0
+   ]
+  },
+  "info.circle": {
+   "file": "info.circle.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    519.0,
+    1615.0,
+    1614.0
+   ]
+  },
+  "inset.filled.bottomthird.rectangle": {
+   "file": "inset.filled.bottomthird.rectangle.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    598.0,
+    1855.0,
+    1458.0
+   ]
+  },
+  "internaldrive": {
+   "file": "internaldrive.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    647.0,
+    1871.0,
+    1360.0
+   ]
+  },
+  "internaldrive.fill": {
+   "file": "internaldrive.fill.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    663.0,
+    1814.0,
+    1328.0
+   ]
+  },
+  "iphone": {
+   "file": "iphone.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    300.0,
+    482.0,
+    1040.0,
+    1687.0
+   ]
+  },
+  "key": {
+   "file": "key.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    334.0,
+    1071.0,
+    1986.0
+   ]
+  },
+  "key.shield": {
+   "file": "key.shield.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    548.0,
+    1322.0,
+    1598.0
+   ]
+  },
+  "ladybug": {
+   "file": "ladybug.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    378.0,
+    1803.0,
+    1891.0
+   ]
+  },
+  "level": {
+   "file": "level.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    890.0,
+    1939.0,
+    874.0
+   ]
+  },
+  "line.3.horizontal": {
+   "file": "line.3.horizontal.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    926.0,
+    1596.0,
+    802.0
+   ]
+  },
+  "line.3.horizontal.decrease": {
+   "file": "line.3.horizontal.decrease.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    845.0,
+    1596.0,
+    962.0
+   ]
+  },
+  "link": {
+   "file": "link.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    131.0,
+    426.0,
+    1784.0,
+    1788.0
+   ]
+  },
+  "list.bullet": {
+   "file": "list.bullet.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    748.0,
+    1595.0,
+    1158.0
+   ]
+  },
+  "location": {
+   "file": "location.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    87.0,
+    543.0,
+    1581.0,
+    1572.0
+   ]
+  },
+  "lock": {
+   "file": "lock.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    220.0,
+    533.0,
+    1073.0,
+    1546.0
+   ]
+  },
+  "lock.iphone": {
+   "file": "lock.iphone.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    300.0,
+    482.0,
+    1040.0,
+    1687.0
+   ]
+  },
+  "magnifyingglass": {
+   "file": "magnifyingglass.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    180.0,
+    547.0,
+    1544.0,
+    1559.0
+   ]
+  },
+  "medal": {
+   "file": "medal.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    195.0,
+    421.0,
+    1554.0,
+    1828.0
+   ]
+  },
+  "memories": {
+   "file": "memories.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    -39.0,
+    519.0,
+    1794.0,
+    1614.0
+   ]
+  },
+  "message": {
+   "file": "message.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    493.0,
+    1846.0,
+    1548.0
+   ]
+  },
+  "microphone": {
+   "file": "microphone.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    239.0,
+    429.0,
+    1148.0,
+    1690.0
+   ]
+  },
+  "microphone.dynamic.on.stand": {
+   "file": "microphone.dynamic.on.stand.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    176.0,
+    460.0,
+    1604.0,
+    1634.0
+   ]
+  },
+  "minus": {
+   "file": "minus.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    1246.0,
+    1307.0,
+    162.0
+   ]
+  },
+  "minus.circle.fill": {
+   "file": "minus.circle.fill.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    519.0,
+    1615.0,
+    1614.0
+   ]
+  },
+  "moon": {
+   "file": "moon.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    511.0,
+    1603.0,
+    1614.0
+   ]
+  },
+  "moon.fill": {
+   "file": "moon.fill.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    511.0,
+    1603.0,
+    1614.0
+   ]
+  },
+  "music.note": {
+   "file": "music.note.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    538.0,
+    977.0,
+    1604.0
+   ]
+  },
+  "music.note.house": {
+   "file": "music.note.house.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    493.0,
+    1910.0,
+    1666.0
+   ]
+  },
+  "music.note.house.fill": {
+   "file": "music.note.house.fill.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    493.0,
+    1910.0,
+    1666.0
+   ]
+  },
+  "music.note.list": {
+   "file": "music.note.list.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    538.0,
+    1618.0,
+    1604.0
+   ]
+  },
+  "music.note.square.stack.fill": {
+   "file": "music.note.square.stack.fill.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    78.0,
+    398.0,
+    1639.0,
+    1979.0
+   ]
+  },
+  "network": {
+   "file": "network.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    519.0,
+    1615.0,
+    1614.0
+   ]
+  },
+  "number.sign": {
+   "file": "number.sign.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    566.0,
+    1409.0,
+    1522.0
+   ]
+  },
+  "oval": {
+   "file": "oval.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    551.0,
+    2064.0,
+    1551.0
+   ]
+  },
+  "pad.header": {
+   "file": "pad.header.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    598.0,
+    1568.0,
+    1458.0
+   ]
+  },
+  "paintbrush": {
+   "file": "paintbrush.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    146.0,
+    345.0,
+    1750.0,
+    1959.0
+   ]
+  },
+  "paintpalette": {
+   "file": "paintpalette.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    524.0,
+    1907.0,
+    1589.0
+   ]
+  },
+  "paintpalette.fill": {
+   "file": "paintpalette.fill.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    524.0,
+    1907.0,
+    1589.0
+   ]
+  },
+  "paperplane": {
+   "file": "paperplane.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    120.0,
+    542.0,
+    1659.0,
+    1659.0
+   ]
+  },
+  "pause": {
+   "file": "pause.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    669.0,
+    673.0,
+    1314.0
+   ]
+  },
+  "pause.circle": {
+   "file": "pause.circle.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    519.0,
+    1615.0,
+    1614.0
+   ]
+  },
+  "pause.circle.fill": {
+   "file": "pause.circle.fill.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    519.0,
+    1615.0,
+    1614.0
+   ]
+  },
+  "pause.fill": {
+   "file": "pause.fill.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    669.0,
+    989.0,
+    1314.0
+   ]
+  },
+  "pc": {
+   "file": "pc.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    523.0,
+    1535.0,
+    1580.0
+   ]
+  },
+  "pencil": {
+   "file": "pencil.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    174.0,
+    696.0,
+    1269.0,
+    1260.0
+   ]
+  },
+  "percent": {
+   "file": "percent.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    567.0,
+    1462.0,
+    1518.0
+   ]
+  },
+  "person": {
+   "file": "person.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    594.0,
+    1380.0,
+    1464.0
+   ]
+  },
+  "person.2.badge": {
+   "file": "person.2.badge.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    594.0,
+    2568.0,
+    1712.0
+   ]
+  },
+  "person.2.shield": {
+   "file": "person.2.shield.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    548.0,
+    1322.0,
+    1598.0
+   ]
+  },
+  "person.2.wave.2": {
+   "file": "person.2.wave.2.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    380.0,
+    2627.0,
+    1795.0
+   ]
+  },
+  "person.badge.shield.checkmark": {
+   "file": "person.badge.shield.checkmark.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    594.0,
+    1791.0,
+    1848.0
+   ]
+  },
+  "person.crop.circle": {
+   "file": "person.crop.circle.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    519.0,
+    1615.0,
+    1614.0
+   ]
+  },
+  "person.crop.circle.badge.exclamationmark": {
+   "file": "person.crop.circle.badge.exclamationmark.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    -275.0,
+    519.0,
+    2030.0,
+    1739.0
+   ]
+  },
+  "person.crop.circle.badge.plus": {
+   "file": "person.crop.circle.badge.plus.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    -275.0,
+    519.0,
+    2030.0,
+    1739.0
+   ]
+  },
+  "person.crop.circle.fill": {
+   "file": "person.crop.circle.fill.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    519.0,
+    1615.0,
+    1614.0
+   ]
+  },
+  "person.fill": {
+   "file": "person.fill.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    618.0,
+    1323.0,
+    1416.0
+   ]
+  },
+  "phone": {
+   "file": "phone.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    180.0,
+    546.0,
+    1560.0,
+    1560.0
+   ]
+  },
+  "photo": {
+   "file": "photo.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    598.0,
+    1855.0,
+    1458.0
+   ]
+  },
+  "photo.on.rectangle.angled": {
+   "file": "photo.on.rectangle.angled.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    178.0,
+    442.0,
+    2041.0,
+    1691.0
+   ]
+  },
+  "photo.stack": {
+   "file": "photo.stack.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    78.0,
+    443.0,
+    1887.0,
+    1886.0
+   ]
+  },
+  "pip": {
+   "file": "pip.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    491.0,
+    2051.0,
+    1672.0
+   ]
+  },
+  "play": {
+   "file": "play.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    659.0,
+    1193.0,
+    1334.0
+   ]
+  },
+  "play.circle": {
+   "file": "play.circle.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    519.0,
+    1615.0,
+    1614.0
+   ]
+  },
+  "play.fill": {
+   "file": "play.fill.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    659.0,
+    1193.0,
+    1334.0
+   ]
+  },
+  "plus": {
+   "file": "plus.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    672.0,
+    1307.0,
+    1308.0
+   ]
+  },
+  "plus.circle": {
+   "file": "plus.circle.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    519.0,
+    1615.0,
+    1614.0
+   ]
+  },
+  "plus.circle.fill": {
+   "file": "plus.circle.fill.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    519.0,
+    1615.0,
+    1614.0
+   ]
+  },
+  "plus.square.on.square": {
+   "file": "plus.square.on.square.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    491.0,
+    1676.0,
+    1672.0
+   ]
+  },
+  "progress.indicator": {
+   "file": "progress.indicator.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    469.0,
+    1708.0,
+    1708.0
+   ]
+  },
+  "qrcode": {
+   "file": "qrcode.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    598.0,
+    1457.0,
+    1458.0
+   ]
+  },
+  "questionmark": {
+   "file": "questionmark.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    584.0,
+    871.0,
+    1498.0
+   ]
+  },
+  "quote.bubble": {
+   "file": "quote.bubble.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    555.0,
+    1743.0,
+    1644.0
+   ]
+  },
+  "quote.bubble.fill": {
+   "file": "quote.bubble.fill.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    555.0,
+    1743.0,
+    1650.0
+   ]
+  },
+  "quote.bubble.fill.rtl": {
+   "file": "quote.bubble.fill.rtl.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    555.0,
+    1743.0,
+    1650.0
+   ]
+  },
+  "quote.bubble.rtl": {
+   "file": "quote.bubble.rtl.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    555.0,
+    1743.0,
+    1644.0
+   ]
+  },
+  "radio": {
+   "file": "radio.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    241.0,
+    1855.0,
+    1815.0
+   ]
+  },
+  "radio.fill": {
+   "file": "radio.fill.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    241.0,
+    1855.0,
+    1815.0
+   ]
+  },
+  "rectangle": {
+   "file": "rectangle.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    598.0,
+    1855.0,
+    1458.0
+   ]
+  },
+  "rectangle.3.group": {
+   "file": "rectangle.3.group.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    600.0,
+    2243.0,
+    1447.0
+   ]
+  },
+  "rectangle.grid.1x2": {
+   "file": "rectangle.grid.1x2.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    598.0,
+    1701.0,
+    1458.0
+   ]
+  },
+  "rectangle.portrait.and.arrow.forward": {
+   "file": "rectangle.portrait.and.arrow.forward.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    483.0,
+    1965.0,
+    1686.0
+   ]
+  },
+  "rectangle.portrait.and.arrow.right": {
+   "file": "rectangle.portrait.and.arrow.right.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    483.0,
+    1965.0,
+    1686.0
+   ]
+  },
+  "rectangle.split.3x1.fill": {
+   "file": "rectangle.split.3x1.fill.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    598.0,
+    1855.0,
+    1458.0
+   ]
+  },
+  "rectangle.stack": {
+   "file": "rectangle.stack.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    78.0,
+    443.0,
+    1887.0,
+    1886.0
+   ]
+  },
+  "repeat": {
+   "file": "repeat.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    618.0,
+    1717.0,
+    1418.0
+   ]
+  },
+  "repeat.1": {
+   "file": "repeat.1.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    595.0,
+    1721.0,
+    1441.0
+   ]
+  },
+  "safari": {
+   "file": "safari.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    519.0,
+    1615.0,
+    1614.0
+   ]
+  },
+  "safari.fill": {
+   "file": "safari.fill.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    519.0,
+    1615.0,
+    1614.0
+   ]
+  },
+  "scissors": {
+   "file": "scissors.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    122.0,
+    581.0,
+    2192.0,
+    1614.0
+   ]
+  },
+  "scope": {
+   "file": "scope.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    363.0,
+    1927.0,
+    1928.0
+   ]
+  },
+  "server.rack": {
+   "file": "server.rack.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    598.0,
+    1855.0,
+    1458.0
+   ]
+  },
+  "shadow": {
+   "file": "shadow.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    760.0,
+    1106.0,
+    1226.0
+   ]
+  },
+  "shield": {
+   "file": "shield.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    548.0,
+    1322.0,
+    1598.0
+   ]
+  },
+  "shuffle": {
+   "file": "shuffle.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    603.0,
+    1853.0,
+    1450.0
+   ]
+  },
+  "sidebar.left": {
+   "file": "sidebar.left.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    598.0,
+    1855.0,
+    1458.0
+   ]
+  },
+  "signature": {
+   "file": "signature.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    594.0,
+    2399.0,
+    1741.0
+   ]
+  },
+  "sleep": {
+   "file": "sleep.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    519.0,
+    1615.0,
+    1614.0
+   ]
+  },
+  "slider.horizontal.3": {
+   "file": "slider.horizontal.3.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    654.0,
+    1595.0,
+    1346.0
+   ]
+  },
+  "slider.vertical.3": {
+   "file": "slider.vertical.3.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    582.0,
+    1446.0,
+    1395.0
+   ]
+  },
+  "sparkles": {
+   "file": "sparkles.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    160.0,
+    359.0,
+    1461.0,
+    1790.0
+   ]
+  },
+  "speaker": {
+   "file": "speaker.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    247.0,
+    627.0,
+    968.0,
+    1400.0
+   ]
+  },
+  "speaker.slash.fill": {
+   "file": "speaker.slash.fill.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    -25.0,
+    513.0,
+    1731.0,
+    1731.0
+   ]
+  },
+  "speaker.slash.fill.rtl": {
+   "file": "speaker.slash.fill.rtl.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    -78.0,
+    513.0,
+    1731.0,
+    1731.0
+   ]
+  },
+  "speaker.wave.1.fill": {
+   "file": "speaker.wave.1.fill.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    247.0,
+    627.0,
+    1409.0,
+    1400.0
+   ]
+  },
+  "speaker.wave.2.fill": {
+   "file": "speaker.wave.2.fill.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    247.0,
+    627.0,
+    1775.0,
+    1400.0
+   ]
+  },
+  "speaker.wave.3.fill": {
+   "file": "speaker.wave.3.fill.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    247.0,
+    556.0,
+    2139.0,
+    1540.0
+   ]
+  },
+  "square": {
+   "file": "square.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    598.0,
+    1457.0,
+    1458.0
+   ]
+  },
+  "square.3.layers.3d": {
+   "file": "square.3.layers.3d.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    476.0,
+    1626.0,
+    1752.0
+   ]
+  },
+  "square.and.arrow.down": {
+   "file": "square.and.arrow.down.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    280.0,
+    1407.0,
+    1859.0
+   ]
+  },
+  "square.and.arrow.up": {
+   "file": "square.and.arrow.up.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    236.0,
+    1407.0,
+    1903.0
+   ]
+  },
+  "square.and.arrow.up.fill": {
+   "file": "square.and.arrow.up.fill.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    356.0,
+    1407.0,
+    1783.0
+   ]
+  },
+  "square.and.pencil": {
+   "file": "square.and.pencil.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    279.0,
+    356.0,
+    1701.0,
+    1699.0
+   ]
+  },
+  "square.dashed": {
+   "file": "square.dashed.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    598.0,
+    1457.0,
+    1458.0
+   ]
+  },
+  "square.grid.2x2": {
+   "file": "square.grid.2x2.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    598.0,
+    1457.0,
+    1458.0
+   ]
+  },
+  "square.on.square": {
+   "file": "square.on.square.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    491.0,
+    1676.0,
+    1672.0
+   ]
+  },
+  "square.stack": {
+   "file": "square.stack.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    78.0,
+    398.0,
+    1639.0,
+    1979.0
+   ]
+  },
+  "square.stack.3d.up": {
+   "file": "square.stack.3d.up.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    37.0,
+    334.0,
+    1941.0,
+    1882.0
+   ]
+  },
+  "square.stack.fill": {
+   "file": "square.stack.fill.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    78.0,
+    398.0,
+    1639.0,
+    1979.0
+   ]
+  },
+  "star": {
+   "file": "star.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    149.0,
+    388.0,
+    1781.0,
+    1695.0
+   ]
+  },
+  "star.fill": {
+   "file": "star.fill.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    149.0,
+    388.0,
+    1781.0,
+    1695.0
+   ]
+  },
+  "star.slash.fill": {
+   "file": "star.slash.fill.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    149.0,
+    388.0,
+    1788.0,
+    1776.0
+   ]
+  },
+  "storefront": {
+   "file": "storefront.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    445.0,
+    1833.0,
+    1762.0
+   ]
+  },
+  "sum": {
+   "file": "sum.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    605.0,
+    909.0,
+    1443.0
+   ]
+  },
+  "sun.max": {
+   "file": "sun.max.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    472.0,
+    1703.0,
+    1708.0
+   ]
+  },
+  "sun.max.fill": {
+   "file": "sun.max.fill.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    472.0,
+    1703.0,
+    1708.0
+   ]
+  },
+  "switch.2": {
+   "file": "switch.2.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    579.0,
+    1514.0,
+    1494.0
+   ]
+  },
+  "tag": {
+   "file": "tag.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    149.0,
+    481.0,
+    1795.0,
+    1794.0
+   ]
+  },
+  "target": {
+   "file": "target.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    519.0,
+    1615.0,
+    1614.0
+   ]
+  },
+  "text.badge.plus": {
+   "file": "text.badge.plus.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    520.0,
+    1595.0,
+    1493.0
+   ]
+  },
+  "text.line.first.and.arrowtriangle.forward": {
+   "file": "text.line.first.and.arrowtriangle.forward.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    -107.0,
+    471.0,
+    2102.0,
+    1542.0
+   ]
+  },
+  "text.rectangle": {
+   "file": "text.rectangle.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    598.0,
+    1855.0,
+    1458.0
+   ]
+  },
+  "textformat.size": {
+   "file": "textformat.size.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    747.0,
+    1802.0,
+    1158.0
+   ]
+  },
+  "ticket": {
+   "file": "ticket.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    639.0,
+    1968.0,
+    1374.0
+   ]
+  },
+  "trash": {
+   "file": "trash.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    120.0,
+    376.0,
+    1528.0,
+    1755.0
+   ]
+  },
+  "tv": {
+   "file": "tv.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    525.0,
+    1990.0,
+    1602.0
+   ]
+  },
+  "video": {
+   "file": "video.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    247.0,
+    679.0,
+    1949.0,
+    1294.0
+   ]
+  },
+  "viewfinder": {
+   "file": "viewfinder.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    549.0,
+    1555.0,
+    1556.0
+   ]
+  },
+  "waveform": {
+   "file": "waveform.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    500.0,
+    1486.0,
+    1653.0
+   ]
+  },
+  "waveform.badge.magnifyingglass": {
+   "file": "waveform.badge.magnifyingglass.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    200.0,
+    500.0,
+    2005.0,
+    1782.0
+   ]
+  },
+  "waveform.path": {
+   "file": "waveform.path.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    160.0,
+    431.0,
+    1916.0,
+    1828.0
+   ]
+  },
+  "waveform.path.ecg": {
+   "file": "waveform.path.ecg.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    160.0,
+    531.0,
+    1588.0,
+    1666.0
+   ]
+  },
+  "waveform.slash": {
+   "file": "waveform.slash.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    131.0,
+    442.0,
+    1766.0,
+    1767.0
+   ]
+  },
+  "wifi": {
+   "file": "wifi.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    175.0,
+    671.0,
+    1781.0,
+    1276.0
+   ]
+  },
+  "wrench.and.screwdriver": {
+   "file": "wrench.and.screwdriver.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    171.0,
+    375.0,
+    1956.0,
+    1938.0
+   ]
+  },
+  "xmark": {
+   "file": "xmark.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    191.0,
+    691.0,
+    1273.0,
+    1272.0
+   ]
+  },
+  "xmark.circle": {
+   "file": "xmark.circle.svg",
+   "upm": 2048,
+   "viewBox": [
+    0,
+    0,
+    2048.0,
+    2048.0
+   ],
+   "bbox": [
+    140.0,
+    519.0,
+    1615.0,
+    1614.0
+   ]
+  }
+ }
+}

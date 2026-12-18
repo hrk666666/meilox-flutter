@@ -1,0 +1,10 @@
+# The network tests hit the live service, so they are excluded from the
+# default run.
+#
+#   flutter test                 # the offline suite
+#   flutter test --tags network  # the live contract tests
+presets:
+  offline:
+    exclude_tags: "network"
+  network:
+    include_tags: "network"
