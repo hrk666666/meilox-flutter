@@ -109,6 +109,7 @@ final List<Track> playHistory = <Track>[];
 /// seeding uses the default `false` so screenshots stay paused.
 ValueNotifier<Track> playTrack(Track track, {bool autoplay = false}) {
   _ensureEngineHook();
+  final request = ++_playRequest;
   final wasPlaying = isPlaying.value;
   final stopOnChange = track.identity != currentTrack.value.identity &&
       sleepTimer.onTrackTransition();
@@ -116,15 +117,15 @@ ValueNotifier<Track> playTrack(Track track, {bool autoplay = false}) {
   final engine = AudioEngine.instance;
   currentTrack.value = track;
   isPlaying.value = false;
-  playHistory.removeWhere((t) => t.id == track.id && t.title == track.title);
-  playHistory.insert(0, track);
+  recordHistory(track);
+  persistQueueSnapshot();
   if (shouldPlay && track.id != 0) {
     isPlaying.value = true;
     if (engine.loadedTrackId == track.id && autoplay) {
       engine.play();
     } else {
       engine.loadTrack(track.id, autoplay: true).then((ok) {
-        if (!ok) {
+        if (!ok && request == _playRequest) {
           isPlaying.value = false;
           debugPrint('[audio] 无法加载歌曲音频: ${track.title}');
         }
@@ -158,7 +159,9 @@ void reorderHistory(int oldIndex, int newIndex) {
 }
 
 void recordHistory(Track track) {
-  playHistory.removeWhere((t) => t.id == track.id && t.title == track.title);
+  playHistory.removeWhere(
+    (t) => t.identity == track.identity && t.title == track.title,
+  );
   playHistory.insert(0, track);
 }
 
@@ -170,7 +173,9 @@ final List<Track> playbackQueue = <Track>[];
 const int queueSnapshotVersion = 1;
 const String _queueSnapshotKey = 'player.queueSnapshot';
 
+int _playRequest = 0;
 final sleepTimer = SleepTimer(() {
+  _playRequest++;
   isPlaying.value = false;
   AudioEngine.instance.pause();
 });
@@ -186,12 +191,14 @@ void _ensureEngineHook() {
 /// advancing to the next queue item.
 void _onTrackEnded() {
   if (sleepTimer.onTrackTransition()) return;
-  if (playMode.value == PlayMode.repeatOne) {
+  if (playMode.value == PlayMode.repeatOne ||
+      (playNextQueue.isEmpty && playbackQueue.isEmpty && playHistory.length <= 1)) {
     final t = currentTrack.value;
     if (t.id == 0) return;
     isPlaying.value = true;
+    final request = ++_playRequest;
     AudioEngine.instance.loadTrack(t.id, autoplay: true).then((ok) {
-      if (!ok) isPlaying.value = false;
+      if (!ok && request == _playRequest) isPlaying.value = false;
     });
     return;
   }
@@ -308,6 +315,7 @@ void restoreQueueSnapshot() {
 }
 
 void togglePlayback() {
+  final request = ++_playRequest;
   final engine = AudioEngine.instance;
   if (isPlaying.value) {
     isPlaying.value = false;
@@ -320,7 +328,7 @@ void togglePlayback() {
   isPlaying.value = true;
   if (engine.loadedTrackId != t.id) {
     engine.loadTrack(t.id, autoplay: true).then((ok) {
-      if (!ok) {
+      if (!ok && request == _playRequest) {
         isPlaying.value = false;
         debugPrint('[audio] 无法加载歌曲音频: ${t.title}');
       }
@@ -334,26 +342,41 @@ void nextTrack() {
   final upcoming = playNextQueue.isNotEmpty ? playNextQueue : playbackQueue;
   if (upcoming.isNotEmpty) {
     final t = upcoming.removeAt(0);
-    persistQueueSnapshot();
     playTrack(t);
     return;
   }
   final list = playHistory;
-  if (list.length > 1) {
-    final i = list.indexOf(currentTrack.value);
+  if (list.isNotEmpty) {
+    final current = currentTrack.value;
+    final i = list.indexWhere(
+      (t) => t.identity == current.identity && t.title == current.title,
+    );
+    if (list.length == 1 && i == 0) return;
     if (shuffleEnabled.value) {
-      final pick = DateTime.now().microsecondsSinceEpoch % list.length;
-      playTrack(list[pick]);
+      final count = list.length - (i >= 0 ? 1 : 0);
+      final pick = DateTime.now().microsecondsSinceEpoch % count;
+      playTrack(list[i >= 0 && pick >= i ? pick + 1 : pick]);
     } else {
-      playTrack(list[(i + 1) % list.length]);
+      // Rotate the traversed prefix so promoting the selected song does
+      // not bounce forever between the first two entries.
+      if (i >= 0) {
+        final prefix = list.sublist(0, i + 1);
+        list.removeRange(0, i + 1);
+        list.addAll(prefix);
+      }
+      playTrack(list.first);
     }
   }
 }
 
 void previousTrack() {
   final list = playHistory;
-  if (list.length > 1) {
-    final i = list.indexOf(currentTrack.value);
-    playTrack(list[(i - 1 + list.length) % list.length]);
+  if (list.isNotEmpty) {
+    final current = currentTrack.value;
+    final i = list.indexWhere(
+      (t) => t.identity == current.identity && t.title == current.title,
+    );
+    if (list.length == 1 && i == 0) return;
+    playTrack(list[i <= 0 ? list.length - 1 : i - 1]);
   }
 }

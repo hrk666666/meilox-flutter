@@ -48,6 +48,7 @@ class AudioEngine {
   Timer? _poll;
   String? _loadedUrl;
   int _trackId = 0;
+  int _loadGeneration = 0;
   Future<void>? _startingFuture;
 
   // Windows IPC named pipe (driven through Win32 FFI because dart:io's File
@@ -301,6 +302,8 @@ class AudioEngine {
       if (msg['event'] == 'end-file') {
         final reason = msg['reason'];
         if (reason == 'eof' || reason == 'error') {
+          _loadedUrl = null;
+          _trackId = 0;
           playing.value = false;
           if (reason == 'eof' && _onEnd != null) _onEnd!();
         }
@@ -384,17 +387,22 @@ class AudioEngine {
     String? url,
     bool autoplay = false,
   }) async {
+    final generation = ++_loadGeneration;
     await ensureStarted();
+    if (generation != _loadGeneration) return false;
     if (!Platform.isWindows && _socket == null) return false;
     if (Platform.isWindows && _winPipe == null) return false;
-    _trackId = trackId;
     String? target = url;
     target ??= await _resolveUrl(trackId);
-    if (target == null || target.isEmpty) return false;
+    if (generation != _loadGeneration || target == null || target.isEmpty) {
+      return false;
+    }
+    _trackId = trackId;
     _loadedUrl = target;
     position.value = Duration.zero;
     duration.value = null;
     await _command(['loadfile', target, 'replace']);
+    if (generation != _loadGeneration) return false;
     await _command(['set_property', 'pause', !autoplay]);
     if (autoplay) playing.value = true;
     return true;
@@ -410,12 +418,15 @@ class AudioEngine {
   }
 
   Future<void> play() async {
+    _loadGeneration++;
     if (_socket == null && _winPipe == null) return;
     await _command(['set_property', 'pause', false]);
     playing.value = true;
   }
 
   Future<void> pause() async {
+    // Invalidate any stream resolution still in flight when a sleep timer fires.
+    _loadGeneration++;
     if (_socket == null && _winPipe == null) return;
     await _command(['set_property', 'pause', true]);
     playing.value = false;
@@ -432,6 +443,7 @@ class AudioEngine {
   int get loadedTrackId => _trackId;
 
   void dispose() {
+    _loadGeneration++;
     _poll?.cancel();
     _socket?.destroy();
     _winReadTimer?.cancel();
