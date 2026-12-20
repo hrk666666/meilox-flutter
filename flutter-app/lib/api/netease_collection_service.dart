@@ -31,14 +31,18 @@ class NeteaseCollectionService {
 
   static const _storageKey = 'account.pluginStorage';
   SourcePlugin? _plugin;
+  String? _session;
 
   Future<SourcePlugin> _ensurePlugin() async {
     final existing = _plugin;
-    if (existing != null) return existing;
-    final manifestJson =
-        await rootBundle.loadString('assets/plugins/netease/manifest.json');
-    final script =
-        await rootBundle.loadString('assets/plugins/netease/index.js');
+    final session = SettingsStore.I.s('account.cookie', '');
+    if (existing != null && _session == session) return existing;
+    final manifestJson = await rootBundle.loadString(
+      'assets/plugins/netease/manifest.json',
+    );
+    final script = await rootBundle.loadString(
+      'assets/plugins/netease/index.js',
+    );
     final manifest = PluginManifest.parse(manifestJson);
     final storage = <String, String>{};
     final raw = SettingsStore.I.s(_storageKey, '');
@@ -69,6 +73,7 @@ class NeteaseCollectionService {
       },
       storage: storage,
     );
+    _session = cookie;
     _plugin = plugin;
     return plugin;
   }
@@ -81,9 +86,7 @@ class NeteaseCollectionService {
       if (result is Map && result['hostEffect'] != null) {
         final effect = result['hostEffect'];
         final type = effect is Map ? '${effect['type']}' : 'hostEffect';
-        throw NeteaseCollectionException(
-          '该操作需要原版原生组件（$type），当前 Windows 端未实现。',
-        );
+        throw NeteaseCollectionException('该操作需要原版原生组件（$type），当前 Windows 端未实现。');
       }
       return result;
     } on NeteaseCollectionException {
@@ -124,6 +127,42 @@ class NeteaseCollectionService {
       return '音源请求被拒绝：目标主机不在插件授权列表内。';
     }
     return raw;
+  }
+
+  Future<({Map<String, String> playlists, String? cursor})> createdPlaylists({
+    String? cursor,
+  }) async {
+    final page = await _invoke('library.createdPlaylists', {
+      'limit': 50,
+      if (cursor != null) 'cursor': cursor,
+    });
+    if (page is! Map || page['items'] is! List) {
+      throw const NeteaseCollectionException('无法读取歌单列表。');
+    }
+    final playlists = <String, String>{};
+    for (final item in (page['items'] as List).whereType<Map>()) {
+      final playlist = item['playlist'];
+      if (playlist is Map &&
+          playlist['editableActions'] is List &&
+          (playlist['editableActions'] as List).contains('addTracks') &&
+          playlist['playlistId'] != null &&
+          playlist['title'] is String) {
+        playlists['${playlist['playlistId']}'] = playlist['title'] as String;
+      }
+    }
+    final next = page['nextCursor']?.toString();
+    return (
+      playlists: playlists,
+      cursor: page['hasMore'] == true && next != cursor ? next : null,
+    );
+  }
+
+  Future<void> addTrack(String playlistId, int trackId) async {
+    final result = await _invoke('playlist.addTracks', {
+      'playlistId': playlistId,
+      'trackIds': ['$trackId'],
+    });
+    if (result != true) throw const NeteaseCollectionException('未能确认歌曲已加入歌单。');
   }
 
   /// Subscribes to / unsubscribes from a playlist.

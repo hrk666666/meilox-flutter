@@ -17,6 +17,7 @@ import 'pages/shell.dart';
 import 'pages/social/social_pages.dart';
 import 'pages/source/source_pages.dart';
 import 'routes.dart';
+import 'domain/models.dart' show Track;
 import 'state/playback_state.dart';
 import 'state/settings_store.dart';
 
@@ -113,7 +114,11 @@ Route<Object?>? appRouteGenerator(RouteSettings settings) {
     'source/account' => (_) => const SourceAccountPage(),
     'source/playlist/create' => (_) => const SourcePlaylistEditorPage(),
     'source/playlist/edit' => (_) => const SourcePlaylistEditorPage(edit: true),
-    'source/playlist/picker' => (_) => const SourcePlaylistPickerPage(),
+    'source/playlist/picker' => (_) => SourcePlaylistPickerPage(
+      track: settings.arguments is Track
+          ? settings.arguments as Track
+          : currentTrack.value,
+    ),
 
     // ---- library / downloads / local / cloud / podcasts ----------------
     'download_manage' => (_) => const DownloadManagePage(),
@@ -142,8 +147,17 @@ Route<Object?>? appRouteGenerator(RouteSettings settings) {
     'message_contacts' => (_) => const MessageContactsPage(),
     'listen_together' => (_) => const ListenTogetherPage(),
     'song_recognition' => (_) => const SongRecognitionPage(),
-    'comment' => (_) => const CommentPage(),
-    'song_wiki' => (_) => const SongWikiPage(),
+    'comment' => (_) => CommentPage(
+      target: switch (settings.arguments) {
+        (type: String type, id: int id) => (type: type, id: id),
+        _ => (type: 'track', id: currentTrack.value.id),
+      },
+    ),
+    'song_wiki' => (_) => SongWikiPage(
+      songId: settings.arguments is int
+          ? settings.arguments as int
+          : currentTrack.value.id,
+    ),
     'test' => (_) => const TestPage(),
     'about' => (_) => const AboutPage(),
     'log' => (_) => const LogPage(),

@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart' show Color;
 import '../domain/models.dart';
 import '../playback/audio_engine.dart';
 import 'settings_store.dart';
+import 'sleep_timer.dart';
 
 /// The palette used while no track is loaded.
 const _emptyPalette = Palette(
@@ -109,7 +110,9 @@ final List<Track> playHistory = <Track>[];
 ValueNotifier<Track> playTrack(Track track, {bool autoplay = false}) {
   _ensureEngineHook();
   final wasPlaying = isPlaying.value;
-  final shouldPlay = autoplay || wasPlaying;
+  final stopOnChange = track.identity != currentTrack.value.identity &&
+      sleepTimer.onTrackTransition();
+  final shouldPlay = !stopOnChange && (autoplay || wasPlaying);
   final engine = AudioEngine.instance;
   currentTrack.value = track;
   isPlaying.value = false;
@@ -167,6 +170,11 @@ final List<Track> playbackQueue = <Track>[];
 const int queueSnapshotVersion = 1;
 const String _queueSnapshotKey = 'player.queueSnapshot';
 
+final sleepTimer = SleepTimer(() {
+  isPlaying.value = false;
+  AudioEngine.instance.pause();
+});
+
 bool _engineHooked = false;
 void _ensureEngineHook() {
   if (_engineHooked) return;
@@ -177,6 +185,7 @@ void _ensureEngineHook() {
 /// EOF handler: single-track repeat replays the loaded track instead of
 /// advancing to the next queue item.
 void _onTrackEnded() {
+  if (sleepTimer.onTrackTransition()) return;
   if (playMode.value == PlayMode.repeatOne) {
     final t = currentTrack.value;
     if (t.id == 0) return;
@@ -322,8 +331,9 @@ void togglePlayback() {
 }
 
 void nextTrack() {
-  if (playNextQueue.isNotEmpty) {
-    final t = playNextQueue.removeAt(0);
+  final upcoming = playNextQueue.isNotEmpty ? playNextQueue : playbackQueue;
+  if (upcoming.isNotEmpty) {
+    final t = upcoming.removeAt(0);
     persistQueueSnapshot();
     playTrack(t);
     return;

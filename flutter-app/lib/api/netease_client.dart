@@ -252,6 +252,19 @@ class NeteaseClient {
     return hash.toRadixString(16);
   }
 
+  /// Only remove a verified entry for this song, never the entire API cache.
+  static Future<bool> removeLyricCache(int songId) async {
+    final dir = _cacheDir();
+    if (dir == null || songId <= 0) return false;
+    final key = 'lyric-v1:$songId';
+    final file = File('${dir.path}/${_cacheKey(key)}.json');
+    if (!await file.exists()) return false;
+    final data = jsonDecode(await file.readAsString());
+    if (data is! Map || data['key'] != key) return false;
+    await file.delete();
+    return true;
+  }
+
   static void _writeCache(String key, Map<String, dynamic> body) {
     final dir = _cacheDir();
     if (dir == null) return;
