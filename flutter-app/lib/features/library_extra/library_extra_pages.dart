@@ -8,7 +8,6 @@ import '../../pages/page_utils.dart';
 import '../../pages/setting/settings_pages.dart' show PrefBuilder;
 import '../../pages/shell.dart';
 import '../../pages/track_actions.dart';
-import '../../design_system/icons/sf_icon.dart';
 
 part 'pages/shared.dart';
 part 'pages/download_manage_page.dart';

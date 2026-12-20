@@ -69,8 +69,9 @@ class _SourcePlaylistPickerPageState extends State<SourcePlaylistPickerPage> {
     } on NeteaseCollectionException catch (e) {
       if (mounted) showInfoDialog(context, title: '添加失败', message: e.message);
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         showInfoDialog(context, title: '添加失败', message: '请检查网络和登录状态后重试。');
+      }
     } finally {
       if (mounted) setState(() => saving = false);
     }

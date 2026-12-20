@@ -5,7 +5,6 @@ import '../state/playback_state.dart';
 import '../design_system/design_system.dart';
 import '../domain/models.dart';
 import 'track_actions.dart';
-import '../design_system/icons/sf_icon.dart';
 
 /// The wide (tablet) presentation of a song list.
 ///

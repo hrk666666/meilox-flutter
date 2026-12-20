@@ -1,5 +1,4 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter/foundation.dart';
 
 import '../design_system/navigation/player_route.dart';
 import '../state/playback_state.dart';

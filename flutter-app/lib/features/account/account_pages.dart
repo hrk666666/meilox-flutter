@@ -6,7 +6,6 @@ import '../../api/netease_qr_login_session.dart';
 import 'package:qr/qr.dart';
 import '../../pages/page_utils.dart';
 import '../../pages/setting/settings_pages.dart' show PrefBuilder;
-import '../../design_system/icons/sf_icon.dart';
 
 part 'pages/shared.dart';
 part 'pages/account_login_page.dart';

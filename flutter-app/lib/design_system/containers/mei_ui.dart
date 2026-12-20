@@ -815,7 +815,7 @@ class MeiButton extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            if (icon != null) icon!,
+            ?icon,
             if (icon != null && label.isNotEmpty) const SizedBox(width: 4),
             if (label.isNotEmpty)
               Text(

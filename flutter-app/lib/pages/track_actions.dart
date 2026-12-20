@@ -1,5 +1,4 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 
 import '../design_system/design_system.dart';
@@ -21,8 +20,9 @@ Future<void> shareTrack(BuildContext context, Track track) async {
   } catch (_) {
     message = '无法写入剪贴板';
   }
-  if (context.mounted)
+  if (context.mounted) {
     await showInfoDialog(context, title: '分享', message: message);
+  }
 }
 
 Future<void> downloadTrack(
@@ -42,8 +42,9 @@ Future<void> downloadTrack(
     );
     message = count == 0 ? '歌曲已在下载列表中' : '已加入下载队列「${track.title}」（$selected）';
   }
-  if (context.mounted)
+  if (context.mounted) {
     await showInfoDialog(context, title: '下载', message: message);
+  }
 }
 
 /// Menu entries for the shared track menu, mirroring the original

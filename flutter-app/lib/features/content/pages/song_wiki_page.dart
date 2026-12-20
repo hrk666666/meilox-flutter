@@ -42,8 +42,9 @@ class _SongWikiPageState extends State<SongWikiPage> {
       final song = songs.firstWhere((t) => t.id == id);
       if (mounted) playTrack(song, autoplay: true);
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         showInfoDialog(context, title: '无法播放', message: '未能获取歌曲信息，请稍后再试。');
+      }
     } finally {
       if (mounted) setState(() => loadingSong = null);
     }
@@ -154,15 +155,17 @@ class _SongWikiPageState extends State<SongWikiPage> {
   }
 
   List<Widget> _sections() {
-    if (failed)
+    if (failed) {
       return [
         Padding(
           padding: const EdgeInsets.all(24),
           child: MeiButton(label: '加载失败，重试', onTap: _load),
         ),
       ];
-    if (wiki == null)
+    }
+    if (wiki == null) {
       return [const Center(child: CupertinoActivityIndicator())];
+    }
     List<Map> items(String key) =>
         (wiki![key] as List? ?? const []).whereType<Map>().toList();
     final memories = items('memories'),
@@ -218,12 +221,13 @@ class _SongWikiPageState extends State<SongWikiPage> {
           label: '参与百科共建',
           onTap: () async {
             await Clipboard.setData(ClipboardData(text: url));
-            if (mounted)
+            if (mounted) {
               showInfoDialog(context, title: '共建链接已复制', message: '请在浏览器中打开链接。');
+            }
           },
         ),
     ];
-    if (sections.isEmpty)
+    if (sections.isEmpty) {
       return [
         _section('', [
           Column(
@@ -242,6 +246,7 @@ class _SongWikiPageState extends State<SongWikiPage> {
           ),
         ]),
       ];
+    }
     return sections;
   }
 

@@ -186,3 +186,14 @@
 - [x] 修复：`design_system.dart` 导出 `GlassAppBarSurfaceStyle`；`collapsing.dart` 中 `GlassScaffold(edgeFade: false)`、`GlassAppBar.pinned(surfaceStyle: GlassAppBarSurfaceStyle.transparent)`。
 - [x] 参数对齐原版 `ProgressiveBackdropBlur.kt`：模糊由 maxSigma 10/falloff 1.2 改为 maxSigma 5（原版 radius 10dp、sigma=radius/2）、falloff 1.0（线性 1→0，覆盖 top+62+34 带）；tint 遮罩改为原版 `scrollEdgeContentFade`：安全区顶(top) 0.75 → 顶栏底(top+62) 0，顶部之上保持 0.75，无 tint 叠加。
 - [x] 重拍验证：`shots/scenes_v2/scene_scroll_half_home_390x844.png` 顶部只剩一层渐进模糊 + 渐隐，无分割线；`scene_home_plain_390x844.png` 未滚动时顶部无模糊、无分割线。`flutter analyze` 0 error。
+
+## 2026-12-20 云端逐页复刻
+
+- task：恢复正式构建与测试，复核第一批播放、歌单、评论与百科变更，随后按 SourceFeedScreen 重做首页和发现页。
+- done_routes：本轮暂无。历史结论仅供参考，静态门禁不能替代运行证据。
+- doing_routes：player、source/playlist/picker、comment、song_wiki、playlist 已有功能实现。G1、G2、G5、G8、G9、G11、G13 在复核中。G3、G4、G6、G7、G10、G12、G14 缺截图、录像、独立复核等证据。home、find_music 仍有固定内容和不匹配的栏目，G2、G8 未过。
+- truth_paths：仓库内 reference-original-android，以及 NEORUAA/MeiloX d2db03a2da24e228e9b0aa3d3735acb5e757bf1e，Glasmio v0.1.6，liquid_glass_widgets 1.29.0 随包技能。原版对照图采用上游 screenshot/2026-11-16/ui，目标为新版源码行为。
+- last_verified_commit：1ffa25b，2026-12-20。Node 的 6 项插件样例及两个静态脚本通过。Flutter 3.50.3 和 Dart 3.14.3 已通过锁文件解析，初次分析 0 error、30 warning、85 info。工具链恢复后逐项处理。
+- open_questions：无。联网数据随账号和日期变化，视觉证据需注明状态和视口。
+- next_action：运行 flutter analyze --no-pub，按错误与警告处理阻断，再执行正式构建、路由回归与原版对照。
+- 1ffa25b 在 Linux x64 上的基线构建已通过，libapp.so SHA-256 为 ece69b629b0f4cbe6fb66f464f22388622d3b148ab19472bcd769e1a4cb87178。非联网 47 项成功，首页用例未找到推荐歌单。公开接口 12 项成功，综合搜索返回结构已变。先清理静态检查，再修复两个用例覆盖的实际功能。

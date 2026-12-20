@@ -32,7 +32,7 @@ class _ContentSettingsPageState extends State<ContentSettingsPage> {
     ('search', '搜索', SfSymbols.magnifyingglass, false),
   ];
 
-  late List<String> _order = _readOrder();
+  late final List<String> _order = _readOrder();
 
   List<String> _readOrder() {
     final raw = _s.s('nav.order', '');

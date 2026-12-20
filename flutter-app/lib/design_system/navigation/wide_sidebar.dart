@@ -1,5 +1,4 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../../domain/models.dart';

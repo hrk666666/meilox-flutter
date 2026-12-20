@@ -115,7 +115,7 @@ class PluginManifest {
       version: version,
       apiVersion: apiVersion,
       entry: (json['entry'] as String?) ?? 'index.js',
-      capabilities: (rawCapabilities as List<dynamic>)
+      capabilities: rawCapabilities
           .map((e) => e.toString())
           .toSet(),
       description: json['description'] as String?,

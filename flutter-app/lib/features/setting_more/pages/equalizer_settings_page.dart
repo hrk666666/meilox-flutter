@@ -83,8 +83,11 @@ class _EqualizerSettingsPageState extends State<EqualizerSettingsPage> {
                     label: name,
                     onTap: enabled
                         ? () {
-                            if (name != '自定义') applyPreset(name);
-                            else _s.set('eq.preset', '自定义');
+                            if (name != '自定义') {
+                              applyPreset(name);
+                            } else {
+                              _s.set('eq.preset', '自定义');
+                            }
                           }
                         : null,
                   );

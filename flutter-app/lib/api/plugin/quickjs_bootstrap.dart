@@ -49,7 +49,7 @@ class QuickJsBootstrap {
 
     final asset = _assetPath;
     if (asset == null) {
-      _lastError = 'No QuickJS asset for ${Platform.operatingSystem}-${_arch}';
+      _lastError = 'No QuickJS asset for ${Platform.operatingSystem}-$_arch';
       return false;
     }
 

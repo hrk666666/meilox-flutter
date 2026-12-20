@@ -86,8 +86,9 @@ class _CommentPageState extends State<CommentPage> {
     } catch (_) {
       if (mounted && request == generation) list.failed = true;
     } finally {
-      if (mounted && request == generation)
+      if (mounted && request == generation) {
         setState(() => list.loading = false);
+      }
     }
   }
 
@@ -116,8 +117,9 @@ class _CommentPageState extends State<CommentPage> {
     } catch (_) {
       item['liked'] = liked;
       item['likedCount'] = count;
-      if (mounted)
+      if (mounted) {
         showInfoDialog(context, title: '点赞操作失败', message: '请检查网络和登录状态后重试。');
+      }
     } finally {
       if (mounted) setState(() => pending.remove(id));
     }
@@ -150,8 +152,9 @@ class _CommentPageState extends State<CommentPage> {
       await _reload();
       if (mounted) showInfoDialog(context, title: '评论已发送');
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         showInfoDialog(context, title: '发送失败', message: '请检查网络和登录状态后重试。');
+      }
     } finally {
       if (mounted) setState(() => sending = false);
     }
@@ -259,8 +262,9 @@ class _CommentPageState extends State<CommentPage> {
                           return;
                         }
                         setState(() => expanded.add(id));
-                        if (!floors.containsKey(id))
+                        if (!floors.containsKey(id)) {
                           _load(floors[id] = _CommentFeed(), parent: id);
+                        }
                       }),
                   ],
                 ),
@@ -288,19 +292,21 @@ class _CommentPageState extends State<CommentPage> {
   }
 
   Widget _footer(_CommentFeed list, {String? parent}) {
-    if (list.loading)
+    if (list.loading) {
       return const Padding(
         padding: EdgeInsets.all(18),
         child: Center(child: CupertinoActivityIndicator()),
       );
-    if (list.failed || list.more)
+    }
+    if (list.failed || list.more) {
       return Center(
         child: _action(
           list.failed ? '重试' : '加载更多',
           () => _load(list, parent: parent),
         ),
       );
-    if (list.rows.isEmpty)
+    }
+    if (list.rows.isEmpty) {
       return Padding(
         padding: const EdgeInsets.all(22),
         child: Text(
@@ -309,6 +315,7 @@ class _CommentPageState extends State<CommentPage> {
           style: T.rowSubtitleOf(context),
         ),
       );
+    }
     return const SizedBox.shrink();
   }
 
@@ -430,12 +437,14 @@ class _CommentFeed {
   }
 
   void append(Map data, {required bool floor}) {
-    if (data['hasMore'] is! bool || data['comments'] is! List)
+    if (data['hasMore'] is! bool || data['comments'] is! List) {
       throw const FormatException();
+    }
     final before = rows.length;
     for (final item in (data['comments'] as List).whereType<Map>()) {
-      if (item['commentId'] != null && item['user'] is Map)
+      if (item['commentId'] != null && item['user'] is Map) {
         rows.putIfAbsent('${item['commentId']}', () => item);
+      }
     }
     final next = '${data[floor ? 'time' : 'cursor'] ?? ''}';
     more =

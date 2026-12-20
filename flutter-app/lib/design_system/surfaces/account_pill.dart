@@ -2,7 +2,6 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../motion/collapsing.dart';
-import '../tokens/tokens.dart';
 import '../icons/sf_icon.dart';
 
 /// The account avatar button in the top-right corner.

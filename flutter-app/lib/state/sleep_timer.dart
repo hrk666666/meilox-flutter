@@ -32,8 +32,9 @@ class SleepTimer extends ChangeNotifier {
   }
 
   void start(int minutes) {
-    if (minutes <= 0 && minutes != endOfTrack)
+    if (minutes <= 0 && minutes != endOfTrack) {
       throw ArgumentError.value(minutes);
+    }
     _tick?.cancel();
     _option = minutes;
     _deadline = minutes == endOfTrack

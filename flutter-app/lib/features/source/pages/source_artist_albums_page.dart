@@ -8,7 +8,7 @@ class SourceArtistAlbumsPage extends StatefulWidget {
 }
 
 class _SourceArtistAlbumsPageState extends State<SourceArtistAlbumsPage> {
-  late Future<Map<String, dynamic>> _future = _load();
+  late final Future<Map<String, dynamic>> _future = _load();
 
   Future<Map<String, dynamic>> _load() async {
     try {

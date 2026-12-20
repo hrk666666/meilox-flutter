@@ -5,7 +5,9 @@ import 'package:ffi/ffi.dart';
 Pointer<Char> _cs(String s) {
   final bytes = s.codeUnits;
   final p = calloc<Char>(bytes.length + 1);
-  for (var i = 0; i < bytes.length; i++) p[i] = bytes[i];
+  for (var i = 0; i < bytes.length; i++) {
+    p[i] = bytes[i];
+  }
   p[bytes.length] = 0;
   return p;
 }

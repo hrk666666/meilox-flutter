@@ -18,9 +18,8 @@ import 'netease_crypto.dart';
 /// eapi encryption, an `interface.music.163.com` base, and a synthetic
 /// device identity in the header block.
 class NeteaseClient {
-  NeteaseClient({http.Client? httpClient, String? cookie, this._proxyPrefix})
-    : _http = httpClient ?? http.Client(),
-      _cookie = cookie;
+  NeteaseClient({http.Client? httpClient, this._cookie, this._proxyPrefix})
+    : _http = httpClient ?? http.Client();
 
   final http.Client _http;
   String? _cookie;
@@ -222,7 +221,7 @@ class NeteaseClient {
       }, path);
       _writeCache(key, body);
       return body;
-    } on NeteaseException catch (e) {
+    } on NeteaseException {
       // Keep the last verified response on disk so a throttled (-462) or
       // offline launch can still show the real data it fetched earlier.
       final cached = _readCache(key);

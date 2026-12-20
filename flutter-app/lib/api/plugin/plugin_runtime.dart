@@ -228,7 +228,7 @@ class SourcePlugin {
   Map<String, String> get storage => _storageSnapshot;
   Map<String, String> _storageSnapshot = const <String, String>{};
 
-  static String _json(Object? value) => jsonEncode(value ?? null);
+  static String _json(Object? value) => jsonEncode(value);
 
   String _contextJson() {
     final random = Random.secure();
@@ -271,7 +271,7 @@ class SourcePlugin {
       final loaded = engine.eval('$script\n;\'loaded\';');
       if (loaded.isError) throw StateError('JS load failed: ${loaded.stderr}');
       Object? response;
-      Object? state = null;
+      Object? state;
       for (var hop = 0; hop < 5; hop++) {
         final invocation = '(function(){'
             '"use strict";'

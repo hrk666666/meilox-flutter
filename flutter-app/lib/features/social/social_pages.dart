@@ -6,7 +6,6 @@ import '../../pages/../state/playback_state.dart';
 import '../../pages/../state/settings_store.dart';
 import '../../pages/page_utils.dart';
 import '../../pages/setting/settings_pages.dart' show PrefBuilder;
-import '../../design_system/icons/sf_icon.dart';
 
 part 'pages/shared.dart';
 part 'pages/private_messages_page.dart';

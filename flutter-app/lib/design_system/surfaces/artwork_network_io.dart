@@ -1,11 +1,9 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/painting.dart';
 
 // Mirrors MeiloX `AppContext.newImageLoader`: the only injected header is
 // this Firefox/137 User-Agent (no Referer).

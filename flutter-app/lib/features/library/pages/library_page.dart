@@ -5,9 +5,7 @@ import '../../../domain/models.dart';
 import '../../../state/playback_state.dart';
 import '../../../state/settings_store.dart';
 import '../../../design_system/design_system.dart';
-import '../../../pages/shell.dart';
 import '../../../pages/track_actions.dart';
-import '../../../design_system/icons/sf_icon.dart';
 
 const _libraryFilters = ['歌曲', '歌单', '专辑', '播客', '下载', '云盘', '历史'];
 final _libraryRepo = MusicRepository();

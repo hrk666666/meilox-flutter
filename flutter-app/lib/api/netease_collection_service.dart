@@ -134,7 +134,7 @@ class NeteaseCollectionService {
   }) async {
     final page = await _invoke('library.createdPlaylists', {
       'limit': 50,
-      if (cursor != null) 'cursor': cursor,
+      'cursor': ?cursor,
     });
     if (page is! Map || page['items'] is! List) {
       throw const NeteaseCollectionException('无法读取歌单列表。');
@@ -196,8 +196,8 @@ class NeteaseCollectionService {
   }) async {
     await _invoke('playlist.update', <String, dynamic>{
       'playlistId': '$playlistId',
-      if (title != null) 'title': title,
-      if (description != null) 'description': description,
+      'title': ?title,
+      'description': ?description,
     });
   }
 

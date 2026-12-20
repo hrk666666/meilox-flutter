@@ -151,8 +151,9 @@ class _MoreActionsSheetState extends State<_MoreActionsSheet> {
           } catch (_) {
             message = '未能移除本地歌词缓存';
           }
-          if (host.mounted)
+          if (host.mounted) {
             await showInfoDialog(host, title: '删除', message: message);
+          }
         });
       case 'view_playlist':
         dismissThen(() => showPlayerQueueSheet(host));
@@ -523,11 +524,12 @@ class _QueueSheetState extends State<_QueueSheet> {
       final currentIndex = index < items.length && identical(items[index], t)
           ? index
           : items.indexOf(t);
-      if (currentIndex >= 0)
+      if (currentIndex >= 0) {
         setState(() {
           items.removeAt(currentIndex);
           persistQueueSnapshot();
         });
+      }
     }
   }
 
@@ -609,8 +611,9 @@ class _QueueSheetState extends State<_QueueSheet> {
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                   itemCount: list.length,
                   onReorderItem: (oldIndex, newIndex) {
-                    if (oldIndex >= _items.length || newIndex >= _items.length)
+                    if (oldIndex >= _items.length || newIndex >= _items.length) {
                       return;
+                    }
                     setState(() {
                       final item = _items.removeAt(oldIndex);
                       _items.insert(newIndex, item);
