@@ -138,7 +138,9 @@ Route<Object?>? appRouteGenerator(RouteSettings settings) {
     'artist-albums' => (_) => const ArtistAlbumsPage(),
     'history' => (_) => const HistoryPage(),
     'podcasts' => (_) => const PodcastsPage(),
-    'podcast' => (_) => const PodcastDetailPage(),
+    'podcast' => (_) => PodcastDetailPage(
+      id: settings.arguments is int ? settings.arguments as int : null,
+    ),
     'cloud_music' => (_) => const CloudMusicPage(),
     'search' => (_) => const SearchLandingPage(),
 
