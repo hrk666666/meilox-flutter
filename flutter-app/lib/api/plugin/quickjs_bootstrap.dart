@@ -46,11 +46,22 @@ class QuickJsBootstrap {
     } catch (_) {
       // Fall through to dynamic loading.
     }
-    if (Platform.isAndroid || Platform.isIOS) {
-      // Mobile targets are not part of this desktop port; the plugin runtime
-      // is exposed but no bundled library is provided for them.
-      _lastError =
-          'QuickJS native library not bundled for ${Platform.operatingSystem}';
+    if (Platform.isAndroid) {
+      if (sizeOf<IntPtr>() != 8) {
+        _lastError = 'QuickJS requires a 64-bit Android process';
+        return false;
+      }
+      try {
+        // Search the APK's native libraries and publish to @Native.
+        _loaded = _publishPosixSymbols('libquickjs.so');
+      } catch (_) {
+        _loaded = false;
+      }
+      if (!_loaded) _lastError = 'Unable to load the Android QuickJS library';
+      return _loaded;
+    }
+    if (Platform.isIOS) {
+      _lastError = 'QuickJS native library not bundled for iOS';
       return false;
     }
 
@@ -87,14 +98,7 @@ class QuickJsBootstrap {
         final handle = load(_cString(libPath));
         _loaded = handle.address != 0;
       } else {
-        final dlopen = proc
-            .lookupFunction<
-              Pointer<Void> Function(Pointer<Char>, Int32),
-              Pointer<Void> Function(Pointer<Char>, int)
-            >('dlopen');
-        // RTLD_GLOBAL (0x100) | RTLD_NOW (0x2)
-        final handle = dlopen(_cString(libPath), 0x100 | 0x2);
-        _loaded = handle.address != 0;
+        _loaded = _publishPosixSymbols(libPath);
       }
       if (!_loaded) {
         _lastError = 'dlopen/LoadLibrary failed for $libPath';
@@ -104,6 +108,21 @@ class QuickJsBootstrap {
       _loaded = false;
     }
     return _loaded;
+  }
+
+  static bool _publishPosixSymbols(String library) {
+    final dlopen = DynamicLibrary.process()
+        .lookupFunction<
+          Pointer<Void> Function(Pointer<Char>, Int32),
+          Pointer<Void> Function(Pointer<Char>, int)
+        >('dlopen');
+    final name = _cString(library);
+    try {
+      final global = Platform.isMacOS ? 0x8 : 0x100;
+      return dlopen(name, global | 0x2).address != 0;
+    } finally {
+      calloc.free(name);
+    }
   }
 
   static String get _arch {
