@@ -81,6 +81,7 @@ class FeedCard {
     this.icon,
     this.caption = '',
     this.titleLines = 2,
+    this.playCount,
   });
 
   final String title;
@@ -89,6 +90,18 @@ class FeedCard {
   final String? icon;
   final String caption;
   final int titleLines;
+  final int? playCount;
+
+  String? get contentType {
+    final ref = target['contentRef'];
+    return ref is Map ? ref['type'] as String? : null;
+  }
+
+  int? get contentId {
+    final ref = target['contentRef'];
+    return ref is Map ? int.tryParse(ref['contentId'].toString()) : null;
+  }
+
   final Map<String, dynamic> target;
 
   factory FeedCard.fromSource(Map<String, dynamic> row) => FeedCard(
@@ -114,12 +127,14 @@ class FeedCard {
     if (id == null || title is! String || title.isEmpty) return null;
     final artists = (value['artists'] as List? ?? []).whereType<Map>();
     final subtitle =
+        value['subtitle']?.toString() ??
         value['creatorName']?.toString() ??
         artists.map((artist) => artist['name']).whereType<String>().join(' / ');
     return FeedCard(
       title: title,
       subtitle: subtitle,
       artwork: value['artworkUrl'] as String?,
+      playCount: int.tryParse(value['playCount'].toString()),
       target: {
         'kind': 'content',
         'contentRef': {'type': type, 'contentId': id},
