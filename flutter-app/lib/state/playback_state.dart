@@ -39,7 +39,6 @@ bool get hasCurrentTrack {
 final ValueNotifier<int> currentContentId = ValueNotifier<int>(3778678);
 
 /// The last search query typed by the user.
-final ValueNotifier<String> lastSearchQuery = ValueNotifier<String>('周杰伦');
 
 /// Whether the player is currently playing.
 final ValueNotifier<bool> isPlaying = ValueNotifier<bool>(false);

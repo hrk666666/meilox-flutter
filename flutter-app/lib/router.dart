@@ -59,7 +59,9 @@ Route<Object?>? appRouteGenerator(RouteSettings settings) {
       onOpenPlayer: () => openPlayer(context),
     ),
     'playlist_category' => (_) => const PlaylistCategoryPage(),
-    'search_result' => (_) => const SearchResultPage(),
+    'search_result' => (_) => SearchResultPage(
+      query: settings.arguments is String ? settings.arguments as String : '',
+    ),
     'playlist' => (_) => PlaylistPage(
       id: settings.arguments is int
           ? settings.arguments as int

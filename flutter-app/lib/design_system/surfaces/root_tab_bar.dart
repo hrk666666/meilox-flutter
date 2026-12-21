@@ -29,16 +29,7 @@ Widget buildRootTabBar(
   Widget? accessory,
   ScrollController? scrollController,
 }) {
-  // `index` is the position among the *page* tabs; the bar's own index also
-  // counts the pinned search tab, so it is resolved by identity.
-  final barIndex = _selectedBarIndex(navigationConfig.tabs, index);
   final presentation = navigationPresentationOf(context);
-
-  // The original folds the bar away when the user pulls past the end of the
-  // list. The same gesture is wired here.
-  if (scrollController != null) {
-    scrollController.addListener(() {});
-  }
 
   // The compact form replaces the tab bar entirely.
   if (presentation == NavigationPresentation.bottomBar &&
@@ -50,8 +41,8 @@ Widget buildRootTabBar(
         valueListenable: currentTrack,
         builder: (_, t, _) => CompactBottomBar(
           track: t,
-          onHome: () => onSelected(0),
-          onSearch: () => _openSearch(context),
+          onHome: () => onSelected(navigationConfig.tabs.indexOf(AppTab.home)),
+          onSearch: () => Navigator.of(context).pushNamed('search'),
           onOpenPlayer: () => _openPlayer(context),
         ),
       ),
@@ -93,9 +84,7 @@ Widget _stack(BuildContext context, Widget bar, Widget? accessory) {
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: accessory,
       ),
-      SizedBox(
-        height: 8 + SettingsStore.I.d('appearance.bottomSpacing', 0),
-      ),
+      SizedBox(height: 8 + SettingsStore.I.d('appearance.bottomSpacing', 0)),
       bar,
     ],
   );
@@ -107,14 +96,16 @@ Widget _bottomBar(
   ValueChanged<int> onSelected,
   Widget? accessory,
 ) {
-  final pageTabs =
-      navigationConfig.tabs.where((t) => t != AppTab.search).toList();
+  final pageTabs = navigationConfig.tabs
+      .where((t) => t != AppTab.search)
+      .toList();
   final tabsAll = navigationConfig.tabs;
   final mergeSearch = SettingsStore.I.b('appearance.mergeSearch', false);
   final selected = index.clamp(0, pageTabs.isEmpty ? 0 : pageTabs.length - 1);
   final spacing = SettingsStore.I.d('appearance.bottomSpacing', 0);
   final tabs = <GlassTab>[
-    for (final tab in pageTabs) GlassTab(icon: SfIcon(tab.icon), label: tab.title),
+    for (final tab in pageTabs)
+      GlassTab(icon: SfIcon(tab.icon), label: tab.title),
     if (mergeSearch)
       GlassTab(icon: const SfIcon(SfSymbols.magnifyingglass), label: '搜索'),
   ];
@@ -171,8 +162,9 @@ Widget _horizontalBar(
   int index,
   ValueChanged<int> onSelected,
 ) {
-  final pageTabs =
-      navigationConfig.tabs.where((t) => t != AppTab.search).toList();
+  final pageTabs = navigationConfig.tabs
+      .where((t) => t != AppTab.search)
+      .toList();
   final tabsAll = navigationConfig.tabs;
   final selected = index.clamp(0, pageTabs.isEmpty ? 0 : pageTabs.length - 1);
   return Padding(
@@ -186,11 +178,12 @@ Widget _horizontalBar(
       children: [
         ConstrainedBox(
           constraints: BoxConstraints(
-            maxWidth: (MediaQuery.sizeOf(context).width -
-                    2 * T.horizontalSideMargin -
-                    44 -
-                    10)
-                .clamp(160.0, 520.0),
+            maxWidth:
+                (MediaQuery.sizeOf(context).width -
+                        2 * T.horizontalSideMargin -
+                        44 -
+                        10)
+                    .clamp(160.0, 520.0),
           ),
           child: GlassTabBar.inline(
             selectedIndex: selected,
@@ -211,8 +204,11 @@ Widget _horizontalBar(
         ),
         const SizedBox(width: 10),
         GlassIconButton(
-          icon: SfIcon(SfSymbols.magnifyingglass,
-              size: 20, color: T.contentOf(context)),
+          icon: SfIcon(
+            SfSymbols.magnifyingglass,
+            size: 20,
+            color: T.contentOf(context),
+          ),
           size: 44,
           onPressed: () {
             final barIndex = tabsAll.indexOf(AppTab.search);
@@ -223,47 +219,3 @@ Widget _horizontalBar(
     ),
   );
 }
-
-/// The bar index of the currently selected page tab.
-///
-/// The bar shows every configured tab — including the pinned search tab —
-/// while `index` counts only the pages. The two are reconciled by identity.
-int _selectedBarIndex(List<AppTab> tabs, int pageIndex) {
-  final pageTabs = tabs.where((t) => t != AppTab.search).toList();
-  if (pageIndex < 0 || pageIndex >= pageTabs.length) return 0;
-  final barIndex = tabs.indexOf(pageTabs[pageIndex]);
-  return barIndex < 0 ? 0 : barIndex;
-}
-
-SfSymbol _tabIcon(int index) {
-  switch (index) {
-    case 0:
-      return SfSymbols.houseFill;
-    case 1:
-      return SfSymbols.safariFill;
-    case 2:
-      return SfSymbols.musicNote;
-    default:
-      return SfSymbols.gear;
-  }
-}
-
-void _openSearch(BuildContext context) {
-  showGlassConfirmationDialog<void>(
-    context: context,
-    title: '搜索',
-    actions: const [
-      GlassConfirmationDialogAction(
-        label: '歌曲 / 专辑 / 歌手 / 歌单',
-        onPressed: _close,
-      ),
-      GlassConfirmationDialogAction(
-        label: '歌词 / 用户 / 电台',
-        onPressed: _close,
-      ),
-    ],
-    cancelLabel: '取消',
-  );
-}
-
-void _close() {}

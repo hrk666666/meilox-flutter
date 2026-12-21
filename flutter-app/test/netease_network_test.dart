@@ -32,11 +32,13 @@ void main() {
       expect(tracks.first.id, greaterThan(0));
     });
 
-    test('the full search returns songs and artists', () async {
+    test('the full search returns all catalog types', () async {
       final body = await client.searchAll('周杰伦');
       expect(body['code'], 200);
       final result = body['result'] as Map<String, dynamic>;
-      expect(result['songs'], isNotEmpty);
+      for (final type in CatalogSearchType.values) {
+        expect(type.rows(result).first['id'], isA<num>(), reason: type.label);
+      }
     });
 
     test('song detail carries the album and the cover', () async {

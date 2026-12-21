@@ -12,6 +12,34 @@ import '../domain/models.dart';
 import '../state/account_scope.dart';
 import 'netease_crypto.dart';
 
+enum CatalogSearchType {
+  song(1, '歌曲', 'songs', 'songCount', 'track'),
+  album(10, '专辑', 'albums', 'albumCount', 'album'),
+  artist(100, '歌手', 'artists', 'artistCount', 'artist'),
+  playlist(1000, '歌单', 'playlists', 'playlistCount', 'playlist');
+
+  const CatalogSearchType(
+    this.code,
+    this.label,
+    this.key,
+    this.countKey,
+    this.route,
+  );
+
+  final int code;
+  final String label;
+  final String key;
+  final String countKey;
+  final String route;
+
+  List<Map<String, dynamic>> rows(Map<String, dynamic> result) {
+    final values = result[key];
+    return values is List
+        ? values.whereType<Map<String, dynamic>>().toList()
+        : [];
+  }
+}
+
 /// NetEase Cloud Music API client.
 ///
 /// The request envelope follows MeloX's `NeteaseDirectClient`:
@@ -313,31 +341,49 @@ class NeteaseClient {
   // ---- endpoints -------------------------------------------------------
 
   Future<List<Track>> search(String keyword, {int limit = 30}) async {
+    final result = await searchCatalog(
+      keyword,
+      CatalogSearchType.song,
+      limit: limit,
+    );
+    return tracksFromSearch(result);
+  }
+
+  Future<Map<String, dynamic>> searchCatalog(
+    String keyword,
+    CatalogSearchType type, {
+    int limit = 30,
+    int offset = 0,
+  }) async {
     final body = await get(
       '/api/cloudsearch/pc',
       query: {
         's': keyword,
-        'type': 1,
+        'type': type.code,
         'limit': limit,
-        'offset': 0,
+        'offset': offset,
         'total': true,
       },
     );
-    final result =
-        (body['result'] as Map?)?.cast<String, dynamic>() ?? const {};
-    final songs = (result['songs'] as List?) ?? const [];
-    return songs
-        .whereType<Map>()
-        .map((m) => _trackFromSong(m.cast<String, dynamic>()))
-        .toList();
+    final result = body['result'];
+    if (result == null) return const {};
+    if (result is! Map<String, dynamic>) {
+      throw NeteaseException('搜索返回的数据格式无效');
+    }
+    return result;
   }
 
-  /// The full search result — songs, albums, artists and playlists.
+  List<Track> tracksFromSearch(Map<String, dynamic> result) =>
+      CatalogSearchType.song.rows(result).map(_trackFromSong).toList();
+
   Future<Map<String, dynamic>> searchAll(String keyword) async {
-    return get(
-      '/api/search/get/web',
-      query: {'s': keyword, 'type': 1, 'offset': 0, 'limit': 30, 'total': true},
-    );
+    final results = await Future.wait([
+      for (final type in CatalogSearchType.values) searchCatalog(keyword, type),
+    ]);
+    return {
+      'code': 200,
+      'result': {for (final result in results) ...result},
+    };
   }
 
   /// Song metadata for the given ids.

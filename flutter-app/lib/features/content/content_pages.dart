@@ -6,6 +6,7 @@ import 'package:flutter/material.dart'
     show ReorderableListView, ReorderableDelayedDragStartListener;
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import '../../api/netease_social.dart';
+import '../../api/netease_client.dart' show CatalogSearchType;
 import '../../pages/../api/music_repository.dart';
 import '../../pages/../api/netease_collection_service.dart';
 import '../../pages/../design_system/design_system.dart';
