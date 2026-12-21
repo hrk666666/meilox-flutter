@@ -21,6 +21,7 @@ class QuickJsBootstrap {
   QuickJsBootstrap._();
 
   static bool _loaded = false;
+  static Future<bool>? _loading;
   static String? _lastError;
 
   static bool get isLoaded => _loaded;
@@ -28,7 +29,12 @@ class QuickJsBootstrap {
 
   /// Ensures the native library is present. Safe to call repeatedly.
   /// Returns `true` when symbols are available.
-  static Future<bool> ensureLoaded() async {
+  static Future<bool> ensureLoaded() {
+    if (_loaded) return Future.value(true);
+    return _loading ??= _load().whenComplete(() => _loading = null);
+  }
+
+  static Future<bool> _load() async {
     if (_loaded) return true;
     // Symbols may already be present: statically linked into the runner
     // (Windows builds) or preloaded by the host process.
@@ -43,7 +49,8 @@ class QuickJsBootstrap {
     if (Platform.isAndroid || Platform.isIOS) {
       // Mobile targets are not part of this desktop port; the plugin runtime
       // is exposed but no bundled library is provided for them.
-      _lastError = 'QuickJS native library not bundled for ${Platform.operatingSystem}';
+      _lastError =
+          'QuickJS native library not bundled for ${Platform.operatingSystem}';
       return false;
     }
 
@@ -57,10 +64,7 @@ class QuickJsBootstrap {
       Uint8List bytes;
       try {
         final data = await rootBundle.load(asset);
-        bytes = data.buffer.asUint8List(
-          data.offsetInBytes,
-          data.lengthInBytes,
-        );
+        bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
       } catch (_) {
         // Test / developer environments do not bundle Flutter assets. Fall
         // back to the checked-in copy under the repository root.
@@ -75,15 +79,19 @@ class QuickJsBootstrap {
 
       final proc = DynamicLibrary.process();
       if (Platform.isWindows) {
-        final load = proc.lookupFunction<
-            Pointer<Void> Function(Pointer<Char>),
-            Pointer<Void> Function(Pointer<Char>)>('LoadLibraryA');
+        final load = proc
+            .lookupFunction<
+              Pointer<Void> Function(Pointer<Char>),
+              Pointer<Void> Function(Pointer<Char>)
+            >('LoadLibraryA');
         final handle = load(_cString(libPath));
         _loaded = handle.address != 0;
       } else {
-        final dlopen = proc.lookupFunction<
-            Pointer<Void> Function(Pointer<Char>, Int32),
-            Pointer<Void> Function(Pointer<Char>, int)>('dlopen');
+        final dlopen = proc
+            .lookupFunction<
+              Pointer<Void> Function(Pointer<Char>, Int32),
+              Pointer<Void> Function(Pointer<Char>, int)
+            >('dlopen');
         // RTLD_GLOBAL (0x100) | RTLD_NOW (0x2)
         final handle = dlopen(_cString(libPath), 0x100 | 0x2);
         _loaded = handle.address != 0;
@@ -99,8 +107,8 @@ class QuickJsBootstrap {
   }
 
   static String get _arch {
-    final a = Platform.environment['PROCESSOR_ARCHITECTURE']?.toLowerCase() ??
-        '';
+    final a =
+        Platform.environment['PROCESSOR_ARCHITECTURE']?.toLowerCase() ?? '';
     if (a.contains('arm') || a.contains('aarch')) return 'arm64';
     return 'x64';
   }
