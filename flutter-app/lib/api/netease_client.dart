@@ -46,11 +46,16 @@ enum CatalogSearchType {
 /// eapi encryption, an `interface.music.163.com` base, and a synthetic
 /// device identity in the header block.
 class NeteaseClient {
-  NeteaseClient({http.Client? httpClient, this._cookie, this._proxyPrefix})
-    : _http = httpClient ?? http.Client();
+  NeteaseClient({
+    http.Client? httpClient,
+    this._cookie,
+    this._proxyPrefix,
+    this.sessionCookie,
+  }) : _http = httpClient ?? http.Client();
 
   final http.Client _http;
   String? _cookie;
+  final String Function()? sessionCookie;
 
   /// The same-origin proxy prefix, when the app runs in a browser.
   ///
@@ -77,7 +82,7 @@ class NeteaseClient {
     return '$prefix${path.replaceFirst('/api/', '/eapi/')}';
   }
 
-  String get cookie => _cookie ?? '';
+  String get cookie => _cookie ?? sessionCookie?.call() ?? '';
   set cookie(String value) => _cookie = value;
   bool get isLoggedIn => cookie.contains('MUSIC_U');
 

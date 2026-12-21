@@ -150,14 +150,6 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-  void _play(List<Track> tracks, Track selected) {
-    playbackQueue
-      ..clear()
-      ..addAll(tracks);
-    playNextQueue.clear();
-    playTrack(selected, autoplay: true);
-  }
-
   Future<void> _openCard(FeedCard card, List<Track> tracks) async {
     final target = card.target;
     final kind = target['kind'];
@@ -178,7 +170,7 @@ class _HomePageState extends State<HomePage> {
     if (kind == 'content' && id != null && type == 'track') {
       final track = tracks.where((track) => track.id == id).firstOrNull;
       if (track != null) {
-        _play(tracks, track);
+        playCollection(tracks, track);
         return;
       }
     }
@@ -211,7 +203,7 @@ class _HomePageState extends State<HomePage> {
       };
       if (!mounted || action != _action) return;
       if (retrieved.isEmpty) throw StateError('没有可播放的歌曲');
-      _play(retrieved, retrieved.first);
+      playCollection(retrieved, retrieved.first);
     } catch (_) {
       if (!mounted || action != _action) return;
       GlassToast.show(context, message: '加载失败');
@@ -309,7 +301,7 @@ class _HomePageState extends State<HomePage> {
                         ? HomeGreeting.greetingFor(DateTime.now().hour)
                         : section.title,
                     onCard: (card) => _openCard(card, section.tracks),
-                    onPlay: (track) => _play(section.tracks, track),
+                    onPlay: (track) => playCollection(section.tracks, track),
                   );
                 },
               ),

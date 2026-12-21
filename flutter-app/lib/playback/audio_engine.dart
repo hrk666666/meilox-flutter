@@ -5,8 +5,10 @@ import 'dart:io';
 
 import 'package:ffi/ffi.dart' as ffi;
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 
 import '../api/music_repository.dart';
+import '../domain/models.dart';
 
 /// Real audio output for the port.
 ///
@@ -27,6 +29,11 @@ import '../api/music_repository.dart';
 class AudioEngine {
   AudioEngine._();
   static final AudioEngine instance = AudioEngine._();
+
+  static const _androidChannel = MethodChannel('com.meilox.meilox/playback');
+  bool _androidConnected = false;
+  String? _androidToken;
+  ValueChanged<bool>? onAndroidPlayState;
 
   static const _userAgent =
       'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
@@ -56,7 +63,7 @@ class AudioEngine {
   _WinPipe? _winPipe;
   Timer? _winReadTimer;
 
-  bool get isAvailable => _mpv != null;
+  bool get isAvailable => _androidConnected || _mpv != null;
 
   String? _findMpv() {
     final env = Platform.environment['MEILOX_MPV'];
@@ -86,7 +93,7 @@ class AudioEngine {
   }
 
   Future<void> ensureStarted() {
-    if (_mpv != null) return Future.value();
+    if (isAvailable) return Future.value();
     if (_startingFuture != null) return _startingFuture!;
     _startingFuture = _start().whenComplete(() {
       _startingFuture = null;
@@ -95,6 +102,11 @@ class AudioEngine {
   }
 
   Future<void> _start() async {
+    if (Platform.isAndroid) {
+      _androidChannel.setMethodCallHandler(_androidEvent);
+      _androidConnected = await _androidCommand<bool>('connect') ?? false;
+      return;
+    }
     final exe = _findMpv();
     if (exe == null) return;
     if (Platform.isWindows) {
@@ -174,24 +186,20 @@ class AudioEngine {
     final id = DateTime.now().microsecondsSinceEpoch;
     try {
       final pipeName = '\\\\.\\pipe\\meilox-mpv-$id';
-      final proc = await Process.start(
-        exe,
-        [
-          '--no-video',
-          '--no-config',
-          '--idle=yes',
-          '--audio-display=no',
-          '--keep-open=no',
-          '--volume=100',
-          '--user-agent=$_userAgent',
-          '--referrer=https://music.163.com/',
-          '--input-ipc-server=$pipeName',
-          if (Platform.environment['MEILOX_MPV_AO'] case final ao?
-              when ao.isNotEmpty)
-            '--ao=$ao',
-        ],
-        runInShell: false,
-      );
+      final proc = await Process.start(exe, [
+        '--no-video',
+        '--no-config',
+        '--idle=yes',
+        '--audio-display=no',
+        '--keep-open=no',
+        '--volume=100',
+        '--user-agent=$_userAgent',
+        '--referrer=https://music.163.com/',
+        '--input-ipc-server=$pipeName',
+        if (Platform.environment['MEILOX_MPV_AO'] case final ao?
+            when ao.isNotEmpty)
+          '--ao=$ao',
+      ], runInShell: false);
       _mpv = proc;
       proc.stdout.drain<void>();
       proc.stderr.drain<void>();
@@ -216,15 +224,21 @@ class AudioEngine {
       _winPipe = conn;
       // Push the properties the UI follows; mpv sends `property-change`
       // events on every change, which are read by the poll timer below.
-      conn.write('${jsonEncode({
-            'command': ['observe_property', 1, 'time-pos'],
-          })}\n');
-      conn.write('${jsonEncode({
-            'command': ['observe_property', 2, 'pause'],
-          })}\n');
-      conn.write('${jsonEncode({
-            'command': ['observe_property', 3, 'duration'],
-          })}\n');
+      conn.write(
+        '${jsonEncode({
+          'command': ['observe_property', 1, 'time-pos'],
+        })}\n',
+      );
+      conn.write(
+        '${jsonEncode({
+          'command': ['observe_property', 2, 'pause'],
+        })}\n',
+      );
+      conn.write(
+        '${jsonEncode({
+          'command': ['observe_property', 3, 'duration'],
+        })}\n',
+      );
       _winReadTimer?.cancel();
       _winReadTimer = Timer.periodic(
         const Duration(milliseconds: 8),
@@ -330,7 +344,9 @@ class AudioEngine {
       final rid = ++_requestId;
       final c = Completer<dynamic>();
       _pending[rid] = c;
-      final ok = pipe.write('${jsonEncode({'command': args, 'request_id': rid})}\n');
+      final ok = pipe.write(
+        '${jsonEncode({'command': args, 'request_id': rid})}\n',
+      );
       if (!ok) {
         _pending.remove(rid);
         return null;
@@ -381,21 +397,97 @@ class AudioEngine {
     }
   }
 
+  Future<T?> _androidCommand<T>(
+    String method, [
+    Map<String, Object?>? arguments,
+  ]) async {
+    try {
+      return await _androidChannel.invokeMethod<T>(method, arguments);
+    } on PlatformException {
+      return null;
+    } on MissingPluginException {
+      return null;
+    }
+  }
+
+  Future<void> _androidEvent(MethodCall call) async {
+    if (call.method == 'disconnected') {
+      _androidConnected = false;
+      _androidToken = null;
+      _trackId = 0;
+      playing.value = false;
+      onAndroidPlayState?.call(false);
+      return;
+    }
+    final token = _androidToken;
+    if (token == null) return;
+    if (call.method == 'state') {
+      final info = call.arguments as Map;
+      if (info['token'] != token) return;
+      position.value = Duration(
+        milliseconds: (info['position'] as num).toInt(),
+      );
+      final milliseconds = info['duration'];
+      duration.value = milliseconds is num
+          ? Duration(milliseconds: milliseconds.toInt())
+          : null;
+      final nowPlaying = info['playing'] == true;
+      if (playing.value != nowPlaying) {
+        playing.value = nowPlaying;
+        onAndroidPlayState?.call(nowPlaying);
+      }
+    } else if (call.arguments == token && call.method == 'ended') {
+      _onEnd?.call();
+    } else if (call.arguments == token && call.method == 'failed') {
+      _androidToken = null;
+      _trackId = 0;
+      playing.value = false;
+      onAndroidPlayState?.call(false);
+    }
+  }
+
   /// Resolves the track's real stream URL and hands it to mpv.
   Future<bool> loadTrack(
     int trackId, {
     String? url,
+    Track? metadata,
     bool autoplay = false,
   }) async {
     final generation = ++_loadGeneration;
     await ensureStarted();
     if (generation != _loadGeneration) return false;
-    if (!Platform.isWindows && _socket == null) return false;
+    if (Platform.isAndroid && !_androidConnected) return false;
+    if (!Platform.isAndroid && !Platform.isWindows && _socket == null) {
+      return false;
+    }
     if (Platform.isWindows && _winPipe == null) return false;
     String? target = url;
     target ??= await _resolveUrl(trackId);
     if (generation != _loadGeneration || target == null || target.isEmpty) {
       return false;
+    }
+    if (Platform.isAndroid) {
+      final token = generation.toString();
+      _androidToken = token;
+      _trackId = trackId;
+      position.value = Duration.zero;
+      duration.value = null;
+      final loaded = await _androidCommand<bool>('load', {
+        'url': target,
+        'token': generation,
+        'autoplay': autoplay,
+        'title': metadata?.title,
+        'artist': metadata?.artist,
+        'album': metadata?.album,
+        'artworkUrl': metadata?.artworkUrl,
+      });
+      if (generation != _loadGeneration) return false;
+      if (loaded != true) {
+        _androidToken = null;
+        _trackId = 0;
+        return false;
+      }
+      return true;
     }
     _trackId = trackId;
     _loadedUrl = target;
@@ -419,6 +511,10 @@ class AudioEngine {
 
   Future<void> play() async {
     _loadGeneration++;
+    if (Platform.isAndroid) {
+      await _androidCommand<void>('play');
+      return;
+    }
     if (_socket == null && _winPipe == null) return;
     await _command(['set_property', 'pause', false]);
     playing.value = true;
@@ -427,6 +523,10 @@ class AudioEngine {
   Future<void> pause() async {
     // Invalidate any stream resolution still in flight when a sleep timer fires.
     _loadGeneration++;
+    if (Platform.isAndroid) {
+      await _androidCommand<void>('pause');
+      return;
+    }
     if (_socket == null && _winPipe == null) return;
     await _command(['set_property', 'pause', true]);
     playing.value = false;
@@ -434,6 +534,12 @@ class AudioEngine {
 
   Future<void> seek(Duration target) async {
     position.value = target;
+    if (Platform.isAndroid) {
+      await _androidCommand<void>('seek', {
+        'milliseconds': target.inMilliseconds,
+      });
+      return;
+    }
     final secs = target.inMilliseconds / 1000.0;
     if (_socket == null && _winPipe == null) return;
     await _command(['seek', secs, 'absolute']);
@@ -444,6 +550,15 @@ class AudioEngine {
 
   void dispose() {
     _loadGeneration++;
+    if (Platform.isAndroid) {
+      unawaited(_androidCommand<void>('pause'));
+      _androidChannel.setMethodCallHandler(null);
+      _androidConnected = false;
+      _androidToken = null;
+      _trackId = 0;
+      playing.value = false;
+      return;
+    }
     _poll?.cancel();
     _socket?.destroy();
     _winReadTimer?.cancel();
@@ -463,9 +578,9 @@ class AudioEngine {
 /// `PeekNamedPipe` before `ReadFile` so polling never blocks the UI isolate.
 class _WinPipe {
   _WinPipe._(this._handle)
-      : _readBuffer = ffi.calloc<Uint8>(65536),
-        _available = ffi.calloc<Uint32>(),
-        _readCount = ffi.calloc<Uint32>();
+    : _readBuffer = ffi.calloc<Uint8>(65536),
+      _available = ffi.calloc<Uint32>(),
+      _readCount = ffi.calloc<Uint32>();
 
   final int _handle;
   final Pointer<Uint8> _readBuffer;
@@ -476,33 +591,66 @@ class _WinPipe {
 
   static final DynamicLibrary _kernel32 = DynamicLibrary.open('kernel32.dll');
 
-  static final _CreateFileWDart _createFileW = _kernel32.lookupFunction<
-      IntPtr Function(Pointer<ffi.Utf16>, Uint32, Uint32, Pointer<Void>, Uint32,
-          Uint32, IntPtr),
-      int Function(Pointer<ffi.Utf16>, int, int, Pointer<Void>, int, int,
-          int)>('CreateFileW');
+  static final _CreateFileWDart _createFileW = _kernel32
+      .lookupFunction<
+        IntPtr Function(
+          Pointer<ffi.Utf16>,
+          Uint32,
+          Uint32,
+          Pointer<Void>,
+          Uint32,
+          Uint32,
+          IntPtr,
+        ),
+        int Function(Pointer<ffi.Utf16>, int, int, Pointer<Void>, int, int, int)
+      >('CreateFileW');
 
-  static final _WriteFileDart _writeFile = _kernel32.lookupFunction<
-      Int32 Function(IntPtr, Pointer<Uint8>, Uint32, Pointer<Uint32>,
-          Pointer<Void>),
-      int Function(
-          int, Pointer<Uint8>, int, Pointer<Uint32>, Pointer<Void>)>('WriteFile');
+  static final _WriteFileDart _writeFile = _kernel32
+      .lookupFunction<
+        Int32 Function(
+          IntPtr,
+          Pointer<Uint8>,
+          Uint32,
+          Pointer<Uint32>,
+          Pointer<Void>,
+        ),
+        int Function(int, Pointer<Uint8>, int, Pointer<Uint32>, Pointer<Void>)
+      >('WriteFile');
 
-  static final _ReadFileDart _readFile = _kernel32.lookupFunction<
-      Int32 Function(IntPtr, Pointer<Uint8>, Uint32, Pointer<Uint32>,
-          Pointer<Void>),
-      int Function(
-          int, Pointer<Uint8>, int, Pointer<Uint32>, Pointer<Void>)>('ReadFile');
+  static final _ReadFileDart _readFile = _kernel32
+      .lookupFunction<
+        Int32 Function(
+          IntPtr,
+          Pointer<Uint8>,
+          Uint32,
+          Pointer<Uint32>,
+          Pointer<Void>,
+        ),
+        int Function(int, Pointer<Uint8>, int, Pointer<Uint32>, Pointer<Void>)
+      >('ReadFile');
 
-  static final _PeekNamedPipeDart _peekNamedPipe = _kernel32.lookupFunction<
-      Int32 Function(IntPtr, Pointer<Uint8>, Uint32, Pointer<Uint32>,
-          Pointer<Uint32>, Pointer<Uint32>),
-      int Function(int, Pointer<Uint8>, int, Pointer<Uint32>, Pointer<Uint32>,
-          Pointer<Uint32>)>('PeekNamedPipe');
+  static final _PeekNamedPipeDart _peekNamedPipe = _kernel32
+      .lookupFunction<
+        Int32 Function(
+          IntPtr,
+          Pointer<Uint8>,
+          Uint32,
+          Pointer<Uint32>,
+          Pointer<Uint32>,
+          Pointer<Uint32>,
+        ),
+        int Function(
+          int,
+          Pointer<Uint8>,
+          int,
+          Pointer<Uint32>,
+          Pointer<Uint32>,
+          Pointer<Uint32>,
+        )
+      >('PeekNamedPipe');
 
-  static final _CloseHandleDart _closeHandle =
-      _kernel32.lookupFunction<Int32 Function(IntPtr), int Function(int)>(
-          'CloseHandle');
+  static final _CloseHandleDart _closeHandle = _kernel32
+      .lookupFunction<Int32 Function(IntPtr), int Function(int)>('CloseHandle');
 
   static _WinPipe? tryOpen(String path) {
     final p = path.toNativeUtf16(allocator: ffi.calloc);
@@ -566,9 +714,9 @@ class _WinPipe {
     var start = 0;
     for (var i = 0; i < _pending.length; i++) {
       if (_pending[i] == 0x0A) {
-        lines.add(utf8
-            .decode(_pending.sublist(start, i), allowMalformed: true)
-            .trim());
+        lines.add(
+          utf8.decode(_pending.sublist(start, i), allowMalformed: true).trim(),
+        );
         start = i + 1;
       }
     }
@@ -586,12 +734,35 @@ class _WinPipe {
   }
 }
 
-typedef _CreateFileWDart = int Function(Pointer<ffi.Utf16>, int, int, Pointer<Void>,
-    int, int, int);
+typedef _CreateFileWDart = int Function(
+  Pointer<ffi.Utf16>,
+  int,
+  int,
+  Pointer<Void>,
+  int,
+  int,
+  int,
+);
 typedef _WriteFileDart = int Function(
-    int, Pointer<Uint8>, int, Pointer<Uint32>, Pointer<Void>);
+  int,
+  Pointer<Uint8>,
+  int,
+  Pointer<Uint32>,
+  Pointer<Void>,
+);
 typedef _ReadFileDart = int Function(
-    int, Pointer<Uint8>, int, Pointer<Uint32>, Pointer<Void>);
-typedef _PeekNamedPipeDart = int Function(int, Pointer<Uint8>, int,
-    Pointer<Uint32>, Pointer<Uint32>, Pointer<Uint32>);
+  int,
+  Pointer<Uint8>,
+  int,
+  Pointer<Uint32>,
+  Pointer<Void>,
+);
+typedef _PeekNamedPipeDart = int Function(
+  int,
+  Pointer<Uint8>,
+  int,
+  Pointer<Uint32>,
+  Pointer<Uint32>,
+  Pointer<Uint32>,
+);
 typedef _CloseHandleDart = int Function(int);

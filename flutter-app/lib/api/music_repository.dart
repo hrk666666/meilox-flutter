@@ -4,6 +4,7 @@ import '../app.dart';
 import '../domain/mock_data.dart';
 import '../domain/models.dart';
 import '../state/account_scope.dart';
+import '../state/settings_store.dart';
 import '../domain/lyrics.dart';
 import 'netease_client.dart';
 import 'plugin.dart' show PluginCapabilities;
@@ -53,7 +54,12 @@ class LoadError<T> extends LoadState<T> {
 /// `fromCache` so the UI can say so rather than silently showing stale data.
 class MusicRepository {
   MusicRepository({NeteaseClient? client})
-    : _client = client ?? NeteaseClient(proxyPrefix: proxyPrefix);
+    : _client = client ?? NeteaseClient(
+        proxyPrefix: proxyPrefix,
+        sessionCookie: proxyPrefix == null
+            ? () => SettingsStore.I.s('account.cookie', '')
+            : null,
+      );
 
   final NeteaseClient _client;
 

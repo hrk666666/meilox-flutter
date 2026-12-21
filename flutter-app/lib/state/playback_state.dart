@@ -123,7 +123,7 @@ ValueNotifier<Track> playTrack(Track track, {bool autoplay = false}) {
     if (engine.loadedTrackId == track.id && autoplay) {
       engine.play();
     } else {
-      engine.loadTrack(track.id, autoplay: true).then((ok) {
+      engine.loadTrack(track.id, metadata: track, autoplay: true).then((ok) {
         if (!ok && request == _playRequest) {
           isPlaying.value = false;
           debugPrint('[audio] 无法加载歌曲音频: ${track.title}');
@@ -168,6 +168,17 @@ void recordHistory(Track track) {
 final List<Track> playNextQueue = <Track>[];
 final List<Track> playbackQueue = <Track>[];
 
+/// Starts a collection at the selected track. Subsequent entries are queued
+/// in display order, with the selected track excluded from upcoming playback.
+void playCollection(List<Track> tracks, Track selected) {
+  final index = tracks.indexWhere((track) => track.identity == selected.identity);
+  playbackQueue
+    ..clear()
+    ..addAll(index < 0 ? tracks : tracks.skip(index + 1));
+  playNextQueue.clear();
+  playTrack(selected, autoplay: true);
+}
+
 /// Version of the persisted queue snapshot format.
 const int queueSnapshotVersion = 1;
 const String _queueSnapshotKey = 'player.queueSnapshot';
@@ -184,6 +195,9 @@ void _ensureEngineHook() {
   if (_engineHooked) return;
   _engineHooked = true;
   AudioEngine.instance.onEnd = _onTrackEnded;
+  AudioEngine.instance.onAndroidPlayState = (playing) {
+    isPlaying.value = playing;
+  };
 }
 
 /// EOF handler: single-track repeat replays the loaded track instead of
@@ -196,7 +210,7 @@ void _onTrackEnded() {
     if (t.id == 0) return;
     isPlaying.value = true;
     final request = ++_playRequest;
-    AudioEngine.instance.loadTrack(t.id, autoplay: true).then((ok) {
+    AudioEngine.instance.loadTrack(t.id, metadata: t, autoplay: true).then((ok) {
       if (!ok && request == _playRequest) isPlaying.value = false;
     });
     return;
@@ -326,7 +340,7 @@ void togglePlayback() {
   if (t.id == 0) return;
   isPlaying.value = true;
   if (engine.loadedTrackId != t.id) {
-    engine.loadTrack(t.id, autoplay: true).then((ok) {
+    engine.loadTrack(t.id, metadata: t, autoplay: true).then((ok) {
       if (!ok && request == _playRequest) {
         isPlaying.value = false;
         debugPrint('[audio] 无法加载歌曲音频: ${t.title}');

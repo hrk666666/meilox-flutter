@@ -161,13 +161,7 @@ class _SearchResultPageState extends State<SearchResultPage> {
           for (final track in tracks)
             MeiTrackRow(
               track: track,
-              onTap: () {
-                playbackQueue
-                  ..clear()
-                  ..addAll(tracks);
-                playNextQueue.clear();
-                playTrack(track, autoplay: true);
-              },
+              onTap: () => playCollection(tracks, track),
             ),
         ],
       );
