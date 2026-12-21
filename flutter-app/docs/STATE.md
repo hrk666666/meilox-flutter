@@ -186,3 +186,26 @@
 - [x] 修复：`design_system.dart` 导出 `GlassAppBarSurfaceStyle`；`collapsing.dart` 中 `GlassScaffold(edgeFade: false)`、`GlassAppBar.pinned(surfaceStyle: GlassAppBarSurfaceStyle.transparent)`。
 - [x] 参数对齐原版 `ProgressiveBackdropBlur.kt`：模糊由 maxSigma 10/falloff 1.2 改为 maxSigma 5（原版 radius 10dp、sigma=radius/2）、falloff 1.0（线性 1→0，覆盖 top+62+34 带）；tint 遮罩改为原版 `scrollEdgeContentFade`：安全区顶(top) 0.75 → 顶栏底(top+62) 0，顶部之上保持 0.75，无 tint 叠加。
 - [x] 重拍验证：`shots/scenes_v2/scene_scroll_half_home_390x844.png` 顶部只剩一层渐进模糊 + 渐隐，无分割线；`scene_home_plain_390x844.png` 未滚动时顶部无模糊、无分割线。`flutter analyze` 0 error。
+
+## 2026-12-20 云端逐页复刻
+
+- task：恢复正式构建与测试，复核第一批播放、歌单、评论与百科变更，随后按 SourceFeedScreen 重做首页和发现页。
+- done_routes：本轮暂无。历史结论仅供参考，静态门禁不能替代运行证据。
+- doing_routes：player、source/playlist/picker、comment、song_wiki、playlist 已有功能实现。G1、G2、G5、G8、G9、G11、G13 在复核中。G3、G4、G6、G7、G10、G12、G14 缺截图、录像、独立复核等证据。home、find_music 仍有固定内容和不匹配的栏目，G2、G8 未过。
+- truth_paths：仓库内 reference-original-android，以及 NEORUAA/MeiloX d2db03a2da24e228e9b0aa3d3735acb5e757bf1e，Glasmio v0.1.6，liquid_glass_widgets 1.29.0 随包技能。原版对照图采用上游 screenshot/2026-11-16/ui，目标为新版源码行为。
+- last_verified_commit：1ffa25b，2026-12-20。Node 的 6 项插件样例及两个静态脚本通过。Flutter 3.50.3 和 Dart 3.14.3 已通过锁文件解析，初次分析 0 error、30 warning、85 info。工具链恢复后逐项处理。
+- open_questions：无。联网数据随账号和日期变化，视觉证据需注明状态和视口。
+- next_action：运行 flutter analyze --no-pub，按错误与警告处理阻断，再执行正式构建、路由回归与原版对照。
+- 1ffa25b 在 Linux x64 上的基线构建已通过，libapp.so SHA-256 为 ece69b629b0f4cbe6fb66f464f22388622d3b148ab19472bcd769e1a4cb87178。非联网 47 项成功，首页用例未找到推荐歌单。公开接口 12 项成功，综合搜索返回结构已变。先清理静态检查，再修复两个用例覆盖的实际功能。
+- search_result 已接入四种真实目录结果、分页、下拉刷新、搜索历史和按 ID 进入详情。公开接口的四类结果实时测试通过，390×844 搜索入口用例通过。Android 已补齐 JDK 编译器，正在复验依赖要求的 SDK 35。
+- home 已读取上游 feed.home 的栏目顺序和卡片目标，支持下拉刷新与游标翻页。首页标题、首个推荐栏目问候、推荐卡尺寸、三行歌曲栏和账号入口按上游源码调整。390×844 的推荐栏目与 ID 跳转用例通过，5 项主界面组件用例通过。真实账号推荐、不同平台的视效和交互仍需复核。
+- 正式版初次同时加载首页和发现页时，QuickJS 原生管理器会提前释放另一个请求的运行时。已改用独立工作 isolate 并按顺序释放上下文和运行时。两个同时等待网络响应的插件调用已通过回归。
+- find_music 改为读取真实榜单和音源分类，用上游的首张大卡与响应式网格呈现。接入切换分类、分页、下拉刷新、失败重试和按歌单 ID 跳转。Linux 正式版已捕获 390×844 的首页和发现页画面。首页渲染了实际每日推荐、雷达歌单和推荐歌单；发现页渲染了实际榜单封面及播放量。已作结构对照，尚未做相同数据、系统栏和视口的像素验收。
+- Android arm64 基线正式 APK 已构建成功。Android 改为用 NDK 从项目内的 QuickJS 源码构建，并向 Dart FFI 加载 64 位原生库。NDK 单独编译及 AArch64 符号检查通过，含 QuickJS 的 APK 与设备运行仍待复验。
+- Linux 正式版首页和发现页均已采集 390×844 浅色和 1280×800 深色。回归共 50 项通过，含路由遍历和并发插件测试。
+- 含 QuickJS 与 Media3 的 arm64 正式 APK 已构建，APK 内含 libquickjs.so，签名验证通过。目前沿用项目的调试签名配置。Android 的播放、暂停、进度、到尾通知与媒体会话已连到 Media3 服务，实际设备播放待验证。播放列表从选中项开始，后续歌曲按显示顺序入队。已登录的原生目录请求会读取当前账号会话。
+- podcasts 和 podcast 从空占位页改为读取上游播客分类、推荐、订阅及节目。支持带 ID 的详情跳转、节目分页、已加载节目筛选、播放和订阅操作入口。公开播客推荐和节目详情的公网契约测试已通过。账号订阅写入、全部节目搜索、批量操作和设备播放仍待复核。
+- account/listening_rank 与 account/listening_stats 改为请求真实播放记录、累计收听、周/月报告和年度摘要。加入时间翻页、按日交互图、排行播放、空态与重试。静态分析通过。缺少已登录测试账号，报告结构由上游插件契约校验，登录后数据与像素验收待补。
+- cloud_music 已接入真实容量、歌曲分页、播放队列、删除确认和系统文件选择上传。上传只使用当前选择的音频文件，进度与结果来自实际操作。静态分析通过。未使用真实账号上传或删除数据，账号级回归留待专用测试账号。
+- private_messages、official_messages、message_contacts、private_message 改为接入真正的会话、关注联系人和历史消息。详情按会话 ID 加载，支持较早消息、复制、共享资源跳转及发送文本。移除了本地伪造回复。静态分析无问题，7 项插件离线测试通过，含消息顺序和资源解析。未发送任何真实消息。
+- local_music 和 local_songs 已接入设备音频。Android 用 MediaStore 并在用户扫描时请求音频读取权限。桌面端扫描用户选择的目录。音频 URI 保留在本地、队列和播放记录中。桌面扫描和队列共 5 项测试通过。桌面扫描目前用文件名作为标题，Android 真机的权限弹窗、媒体读取与播放待验证。

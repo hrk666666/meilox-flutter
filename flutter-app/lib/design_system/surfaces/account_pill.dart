@@ -1,15 +1,13 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
+import '../../domain/models.dart';
+import '../../state/settings_store.dart';
 import '../motion/collapsing.dart';
-import '../tokens/tokens.dart';
 import '../icons/sf_icon.dart';
+import 'artwork.dart';
 
-/// The account avatar button in the top-right corner.
-///
-/// Original `globalProfileHeaderAction` (`GlobalProfileAvatarButton.kt`)
-/// renders a single circular profile image — no extra glyph slots. The glass
-/// capsule is provided by the pinned bar that hosts this item.
+/// Account avatar used in the pinned navigation bar.
 class AccountPill extends StatelessWidget
     implements PinnedBarActionConvertible {
   const AccountPill({super.key});
@@ -19,11 +17,42 @@ class AccountPill extends StatelessWidget
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+    final settings = SettingsStore.I;
+    return ListenableBuilder(
+      listenable: settings,
+      builder: (context, child) {
+        final signedIn = settings.b('account.loggedIn', false);
+        final avatar = signedIn ? settings.s('account.avatarUrl', '') : '';
+        return Semantics(
+          button: true,
+          label: signedIn ? '个人主页' : '登录',
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () =>
+                Navigator.of(context)
+                    .pushNamed(signedIn ? 'account/home' : 'account/login'),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              child: SizedBox(
+                width: 32,
+                height: 32,
+                child: avatar.isEmpty
+                    ? child
+                    : Artwork(
+                        palette: const Palette(
+                          Color(0xFFE7E3DC),
+                          Color(0xFF9A958C),
+                        ),
+                        glyph: '',
+                        imageUrl: avatar,
+                        radius: 16,
+                      ),
+              ),
+            ),
+          ),
+        );
+      },
       child: Container(
-        width: 32,
-        height: 32,
         decoration: const BoxDecoration(
           shape: BoxShape.circle,
           gradient: LinearGradient(
@@ -42,5 +71,3 @@ class AccountPill extends StatelessWidget
     );
   }
 }
-
-/// Search field, using the library's own GlassSearchBar.

@@ -8,7 +8,6 @@ class LiquidGlassSettingsPage extends StatelessWidget {
     return PrefBuilder(
       builder: (context) {
         final disabled = _s.b('glass.reduceTransparency', false);
-        final enabled = _s.b('glass.enabled', true) && !disabled;
         return GlassListPage(
           title: '液态玻璃',
           children: (context, collapse) => [

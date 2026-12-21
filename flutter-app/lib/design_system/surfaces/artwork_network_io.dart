@@ -1,11 +1,9 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/painting.dart';
 
 // Mirrors MeiloX `AppContext.newImageLoader`: the only injected header is
 // this Firefox/137 User-Agent (no Referer).
@@ -47,28 +45,24 @@ class _AuthNetworkImage extends ImageProvider<_AuthNetworkImage> {
     if (cached != null) {
       try {
         final buffer = await ui.ImmutableBuffer.fromUint8List(cached);
-        return decode(buffer);
+        return await decode(buffer);
       } catch (_) {}
     }
-    try {
-      final request = await _sharedClient.getUrl(Uri.base.resolve(key.url));
-      // `set` replaces dart:io's default UA; `add` would combine both.
-      request.headers.set('User-Agent', _userAgent);
-      final response = await request.close();
-      if (response.statusCode != HttpStatus.ok) {
-        await response.drain<List<int>>(<int>[]);
-        throw NetworkImageLoadException(
-          statusCode: response.statusCode,
-          uri: Uri.parse(key.url),
-        );
-      }
-      final bytes = await consolidateHttpClientResponseBytes(response);
-      _writeCached(key.url, bytes);
-      final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
-      return decode(buffer);
-    } catch (_) {
-      rethrow;
+    final request = await _sharedClient.getUrl(Uri.base.resolve(key.url));
+    // `set` replaces dart:io's default UA; `add` would combine both.
+    request.headers.set('User-Agent', _userAgent);
+    final response = await request.close();
+    if (response.statusCode != HttpStatus.ok) {
+      await response.drain<List<int>>(<int>[]);
+      throw NetworkImageLoadException(
+        statusCode: response.statusCode,
+        uri: Uri.parse(key.url),
+      );
     }
+    final bytes = await consolidateHttpClientResponseBytes(response);
+    _writeCached(key.url, bytes);
+    final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
+    return decode(buffer);
   }
 
   @override

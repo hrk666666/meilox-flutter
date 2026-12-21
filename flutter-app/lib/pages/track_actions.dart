@@ -1,12 +1,51 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 
 import '../design_system/design_system.dart';
 import '../domain/models.dart';
 import '../state/playback_state.dart';
+import '../services/download_service.dart';
 import '../state/settings_store.dart';
 import 'page_utils.dart';
+
+Future<void> shareTrack(BuildContext context, Track track) async {
+  final online = track.id > 0 && track.identity.providerId == 'netease';
+  final text = online
+      ? 'https://music.163.com/song?id=${track.id}'
+      : track.title;
+  String message;
+  try {
+    await Clipboard.setData(ClipboardData(text: text));
+    message = online ? '已复制「${track.title}」的分享链接' : '已复制歌曲名称';
+  } catch (_) {
+    message = '无法写入剪贴板';
+  }
+  if (context.mounted) {
+    await showInfoDialog(context, title: '分享', message: message);
+  }
+}
+
+Future<void> downloadTrack(
+  BuildContext context,
+  Track track, {
+  String? quality,
+}) async {
+  final selected = quality ?? SettingsStore.I.s('download.quality', '极高');
+  String message;
+  if (track.id <= 0 || track.identity.providerId != 'netease') {
+    message = '当前音源不支持下载';
+  } else {
+    final count = await DownloadService.I.enqueue(
+      [track],
+      quality: selected,
+      playlistTitle: track.album,
+    );
+    message = count == 0 ? '歌曲已在下载列表中' : '已加入下载队列「${track.title}」（$selected）';
+  }
+  if (context.mounted) {
+    await showInfoDialog(context, title: '下载', message: message);
+  }
+}
 
 /// Menu entries for the shared track menu, mirroring the original
 /// `TrackActionMenu` (`GlasmioCascadingMenu`) — next-up, add to queue,
@@ -28,11 +67,8 @@ List<MeiMenuEntry> trackMenuEntries(BuildContext context, Track track) {
       onTap: () {
         playNext(track);
         later(
-          () => showInfoDialog(
-            pageContext,
-            title: '下一首播放',
-            message: '已添加到下一首播放',
-          ),
+          () =>
+              showInfoDialog(pageContext, title: '下一首播放', message: '已添加到下一首播放'),
         );
       },
     ),
@@ -54,14 +90,14 @@ List<MeiMenuEntry> trackMenuEntries(BuildContext context, Track track) {
       '加入歌单',
       icon: const SfSymbol('plus.circle.fill'),
       onTap: () => later(
-        () => Navigator.of(pageContext).pushNamed('source/playlist/picker'),
+        () => Navigator.of(
+          pageContext,
+        ).pushNamed('source/playlist/picker', arguments: track),
       ),
     ),
     MeiMenuEntry(
       store.b(favKey, false) ? '取消收藏' : '收藏',
-      icon: SfSymbol(
-        store.b(favKey, false) ? 'star.slash.fill' : 'star.fill',
-      ),
+      icon: SfSymbol(store.b(favKey, false) ? 'star.slash.fill' : 'star.fill'),
       onTap: () {
         final next = !store.b(favKey, false);
         store.set(favKey, next);
@@ -77,34 +113,17 @@ List<MeiMenuEntry> trackMenuEntries(BuildContext context, Track track) {
     MeiMenuEntry(
       '分享',
       icon: const SfSymbol('square.and.arrow.up.fill'),
-      onTap: () {
-        final link = track.id > 0
-            ? 'https://music.163.com/song?id=${track.id}'
-            : track.title;
-        Clipboard.setData(ClipboardData(text: link));
-        later(
-          () => showInfoDialog(
-            pageContext,
-            title: '分享',
-            message: '已复制「${track.title}」的分享链接',
-          ),
-        );
-      },
+      onTap: () => later(() => shareTrack(pageContext, track)),
     ),
     MeiMenuEntry(
       '下载',
       icon: SfSymbols.arrowDownCircle,
       submenu: [
-        for (final q in const ['标准', '较高', '极高', '无损'])
+        for (final q in const ['标准', '高品质', '极高', '无损'])
           MeiMenuEntry(
             q,
-            onTap: () => later(
-              () => showInfoDialog(
-                pageContext,
-                title: '下载',
-                message: '开始下载「${track.title}」（$q）',
-              ),
-            ),
+            onTap: () =>
+                later(() => downloadTrack(pageContext, track, quality: q)),
           ),
       ],
     ),
@@ -114,10 +133,9 @@ List<MeiMenuEntry> trackMenuEntries(BuildContext context, Track track) {
       icon: SfSymbols.musicNote,
       onTap: () => later(
         () => track.albumId > 0
-            ? Navigator.of(pageContext).pushNamed(
-                'album',
-                arguments: track.albumId,
-              )
+            ? Navigator.of(
+                pageContext,
+              ).pushNamed('album', arguments: track.albumId)
             : showInfoDialog(
                 pageContext,
                 title: '专辑',
@@ -130,15 +148,10 @@ List<MeiMenuEntry> trackMenuEntries(BuildContext context, Track track) {
       icon: const SfSymbol('microphone.dynamic.on.stand'),
       onTap: () => later(
         () => track.artistId > 0
-            ? Navigator.of(pageContext).pushNamed(
-                'artist',
-                arguments: track.artistId,
-              )
-            : showInfoDialog(
+            ? Navigator.of(
                 pageContext,
-                title: '歌手',
-                message: track.artist,
-              ),
+              ).pushNamed('artist', arguments: track.artistId)
+            : showInfoDialog(pageContext, title: '歌手', message: track.artist),
       ),
     ),
   ];

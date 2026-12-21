@@ -32,7 +32,7 @@ class _ContentSettingsPageState extends State<ContentSettingsPage> {
     ('search', '搜索', SfSymbols.magnifyingglass, false),
   ];
 
-  late List<String> _order = _readOrder();
+  late final List<String> _order = _readOrder();
 
   List<String> _readOrder() {
     final raw = _s.s('nav.order', '');
@@ -134,9 +134,8 @@ class _ContentSettingsPageState extends State<ContentSettingsPage> {
                   physics: const NeverScrollableScrollPhysics(),
                   buildDefaultDragHandles: false,
                   itemCount: _order.length,
-                  onReorder: (oldIndex, newIndex) {
+                  onReorderItem: (oldIndex, newIndex) {
                     setState(() {
-                      if (newIndex > oldIndex) newIndex -= 1;
                       final item = _order.removeAt(oldIndex);
                       _order.insert(newIndex.clamp(0, _order.length), item);
                     });

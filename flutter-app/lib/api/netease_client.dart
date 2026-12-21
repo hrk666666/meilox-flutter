@@ -12,18 +12,50 @@ import '../domain/models.dart';
 import '../state/account_scope.dart';
 import 'netease_crypto.dart';
 
+enum CatalogSearchType {
+  song(1, '歌曲', 'songs', 'songCount', 'track'),
+  album(10, '专辑', 'albums', 'albumCount', 'album'),
+  artist(100, '歌手', 'artists', 'artistCount', 'artist'),
+  playlist(1000, '歌单', 'playlists', 'playlistCount', 'playlist');
+
+  const CatalogSearchType(
+    this.code,
+    this.label,
+    this.key,
+    this.countKey,
+    this.route,
+  );
+
+  final int code;
+  final String label;
+  final String key;
+  final String countKey;
+  final String route;
+
+  List<Map<String, dynamic>> rows(Map<String, dynamic> result) {
+    final values = result[key];
+    return values is List
+        ? values.whereType<Map<String, dynamic>>().toList()
+        : [];
+  }
+}
+
 /// NetEase Cloud Music API client.
 ///
 /// The request envelope follows MeloX's `NeteaseDirectClient`:
 /// eapi encryption, an `interface.music.163.com` base, and a synthetic
 /// device identity in the header block.
 class NeteaseClient {
-  NeteaseClient({http.Client? httpClient, String? cookie, this._proxyPrefix})
-    : _http = httpClient ?? http.Client(),
-      _cookie = cookie;
+  NeteaseClient({
+    http.Client? httpClient,
+    this._cookie,
+    this._proxyPrefix,
+    this.sessionCookie,
+  }) : _http = httpClient ?? http.Client();
 
   final http.Client _http;
   String? _cookie;
+  final String Function()? sessionCookie;
 
   /// The same-origin proxy prefix, when the app runs in a browser.
   ///
@@ -50,7 +82,7 @@ class NeteaseClient {
     return '$prefix${path.replaceFirst('/api/', '/eapi/')}';
   }
 
-  String get cookie => _cookie ?? '';
+  String get cookie => _cookie ?? sessionCookie?.call() ?? '';
   set cookie(String value) => _cookie = value;
   bool get isLoggedIn => cookie.contains('MUSIC_U');
 
@@ -222,7 +254,7 @@ class NeteaseClient {
       }, path);
       _writeCache(key, body);
       return body;
-    } on NeteaseException catch (e) {
+    } on NeteaseException {
       // Keep the last verified response on disk so a throttled (-462) or
       // offline launch can still show the real data it fetched earlier.
       final cached = _readCache(key);
@@ -250,6 +282,19 @@ class NeteaseClient {
       hash = (hash * 0x100000001b3) & 0x7fffffffffffffff;
     }
     return hash.toRadixString(16);
+  }
+
+  /// Only remove a verified entry for this song, never the entire API cache.
+  static Future<bool> removeLyricCache(int songId) async {
+    final dir = _cacheDir();
+    if (dir == null || songId <= 0) return false;
+    final key = 'lyric-v1:$songId';
+    final file = File('${dir.path}/${_cacheKey(key)}.json');
+    if (!await file.exists()) return false;
+    final data = jsonDecode(await file.readAsString());
+    if (data is! Map || data['key'] != key) return false;
+    await file.delete();
+    return true;
   }
 
   static void _writeCache(String key, Map<String, dynamic> body) {
@@ -301,31 +346,49 @@ class NeteaseClient {
   // ---- endpoints -------------------------------------------------------
 
   Future<List<Track>> search(String keyword, {int limit = 30}) async {
+    final result = await searchCatalog(
+      keyword,
+      CatalogSearchType.song,
+      limit: limit,
+    );
+    return tracksFromSearch(result);
+  }
+
+  Future<Map<String, dynamic>> searchCatalog(
+    String keyword,
+    CatalogSearchType type, {
+    int limit = 30,
+    int offset = 0,
+  }) async {
     final body = await get(
       '/api/cloudsearch/pc',
       query: {
         's': keyword,
-        'type': 1,
+        'type': type.code,
         'limit': limit,
-        'offset': 0,
+        'offset': offset,
         'total': true,
       },
     );
-    final result =
-        (body['result'] as Map?)?.cast<String, dynamic>() ?? const {};
-    final songs = (result['songs'] as List?) ?? const [];
-    return songs
-        .whereType<Map>()
-        .map((m) => _trackFromSong(m.cast<String, dynamic>()))
-        .toList();
+    final result = body['result'];
+    if (result == null) return const {};
+    if (result is! Map<String, dynamic>) {
+      throw NeteaseException('搜索返回的数据格式无效');
+    }
+    return result;
   }
 
-  /// The full search result — songs, albums, artists and playlists.
+  List<Track> tracksFromSearch(Map<String, dynamic> result) =>
+      CatalogSearchType.song.rows(result).map(_trackFromSong).toList();
+
   Future<Map<String, dynamic>> searchAll(String keyword) async {
-    return get(
-      '/api/search/get/web',
-      query: {'s': keyword, 'type': 1, 'offset': 0, 'limit': 30, 'total': true},
-    );
+    final results = await Future.wait([
+      for (final type in CatalogSearchType.values) searchCatalog(keyword, type),
+    ]);
+    return {
+      'code': 200,
+      'result': {for (final result in results) ...result},
+    };
   }
 
   /// Song metadata for the given ids.

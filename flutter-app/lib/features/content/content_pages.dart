@@ -2,9 +2,11 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter/material.dart'
+import 'package:material_ui/material_ui.dart'
     show ReorderableListView, ReorderableDelayedDragStartListener;
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
+import '../../api/netease_social.dart';
+import '../../api/netease_client.dart' show CatalogSearchType;
 import '../../pages/../api/music_repository.dart';
 import '../../pages/../api/netease_collection_service.dart';
 import '../../pages/../design_system/design_system.dart';
@@ -16,7 +18,6 @@ import '../../pages/page_utils.dart';
 import '../../pages/setting/settings_pages.dart' show PrefBuilder;
 import '../../pages/shell.dart';
 import '../../pages/track_actions.dart';
-import '../../design_system/icons/sf_icon.dart';
 
 part 'pages/shared.dart';
 part 'pages/search_landing_page.dart';

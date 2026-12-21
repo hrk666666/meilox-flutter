@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart' show Color;
 import '../domain/models.dart';
 import '../playback/audio_engine.dart';
 import 'settings_store.dart';
+import 'sleep_timer.dart';
 
 /// The palette used while no track is loaded.
 const _emptyPalette = Palette(
@@ -38,7 +39,6 @@ bool get hasCurrentTrack {
 final ValueNotifier<int> currentContentId = ValueNotifier<int>(3778678);
 
 /// The last search query typed by the user.
-final ValueNotifier<String> lastSearchQuery = ValueNotifier<String>('周杰伦');
 
 /// Whether the player is currently playing.
 final ValueNotifier<bool> isPlaying = ValueNotifier<bool>(false);
@@ -108,20 +108,23 @@ final List<Track> playHistory = <Track>[];
 /// seeding uses the default `false` so screenshots stay paused.
 ValueNotifier<Track> playTrack(Track track, {bool autoplay = false}) {
   _ensureEngineHook();
+  final request = ++_playRequest;
   final wasPlaying = isPlaying.value;
-  final shouldPlay = autoplay || wasPlaying;
+  final stopOnChange = track.identity != currentTrack.value.identity &&
+      sleepTimer.onTrackTransition();
+  final shouldPlay = !stopOnChange && (autoplay || wasPlaying);
   final engine = AudioEngine.instance;
   currentTrack.value = track;
   isPlaying.value = false;
-  playHistory.removeWhere((t) => t.id == track.id && t.title == track.title);
-  playHistory.insert(0, track);
+  recordHistory(track);
+  persistQueueSnapshot();
   if (shouldPlay && track.id != 0) {
     isPlaying.value = true;
     if (engine.loadedTrackId == track.id && autoplay) {
       engine.play();
     } else {
-      engine.loadTrack(track.id, autoplay: true).then((ok) {
-        if (!ok) {
+      engine.loadTrack(track.id, metadata: track, autoplay: true).then((ok) {
+        if (!ok && request == _playRequest) {
           isPlaying.value = false;
           debugPrint('[audio] 无法加载歌曲音频: ${track.title}');
         }
@@ -155,7 +158,9 @@ void reorderHistory(int oldIndex, int newIndex) {
 }
 
 void recordHistory(Track track) {
-  playHistory.removeWhere((t) => t.id == track.id && t.title == track.title);
+  playHistory.removeWhere(
+    (t) => t.identity == track.identity && t.title == track.title,
+  );
   playHistory.insert(0, track);
 }
 
@@ -163,26 +168,50 @@ void recordHistory(Track track) {
 final List<Track> playNextQueue = <Track>[];
 final List<Track> playbackQueue = <Track>[];
 
+/// Starts a collection at the selected track. Subsequent entries are queued
+/// in display order, with the selected track excluded from upcoming playback.
+void playCollection(List<Track> tracks, Track selected) {
+  final index = tracks.indexWhere((track) => track.identity == selected.identity);
+  playbackQueue
+    ..clear()
+    ..addAll(index < 0 ? tracks : tracks.skip(index + 1));
+  playNextQueue.clear();
+  playTrack(selected, autoplay: true);
+}
+
 /// Version of the persisted queue snapshot format.
 const int queueSnapshotVersion = 1;
 const String _queueSnapshotKey = 'player.queueSnapshot';
+
+int _playRequest = 0;
+final sleepTimer = SleepTimer(() {
+  _playRequest++;
+  isPlaying.value = false;
+  AudioEngine.instance.pause();
+});
 
 bool _engineHooked = false;
 void _ensureEngineHook() {
   if (_engineHooked) return;
   _engineHooked = true;
   AudioEngine.instance.onEnd = _onTrackEnded;
+  AudioEngine.instance.onAndroidPlayState = (playing) {
+    isPlaying.value = playing;
+  };
 }
 
 /// EOF handler: single-track repeat replays the loaded track instead of
 /// advancing to the next queue item.
 void _onTrackEnded() {
-  if (playMode.value == PlayMode.repeatOne) {
+  if (sleepTimer.onTrackTransition()) return;
+  if (playMode.value == PlayMode.repeatOne ||
+      (playNextQueue.isEmpty && playbackQueue.isEmpty && playHistory.length <= 1)) {
     final t = currentTrack.value;
     if (t.id == 0) return;
     isPlaying.value = true;
-    AudioEngine.instance.loadTrack(t.id, autoplay: true).then((ok) {
-      if (!ok) isPlaying.value = false;
+    final request = ++_playRequest;
+    AudioEngine.instance.loadTrack(t.id, metadata: t, autoplay: true).then((ok) {
+      if (!ok && request == _playRequest) isPlaying.value = false;
     });
     return;
   }
@@ -216,6 +245,7 @@ Map<String, Object?> _trackToJson(Track t) => {
   'albumId': t.albumId,
   'artistId': t.artistId,
   'artworkUrl': t.artworkUrl,
+  'localUri': t.localUri,
   'durationMs': t.duration.inMilliseconds,
   'palette': [t.palette.a.toARGB32(), t.palette.b.toARGB32()],
 };
@@ -238,6 +268,7 @@ Track? _trackFromJson(Object? raw) {
     ),
     glyph: '',
     artworkUrl: raw['artworkUrl'] as String?,
+    localUri: raw['localUri'] as String?,
     duration: Duration(milliseconds: (raw['durationMs'] as num?)?.toInt() ?? 0),
     ref: MediaRef(
       providerId: (refMap['provider'] ?? 'netease').toString(),
@@ -299,6 +330,7 @@ void restoreQueueSnapshot() {
 }
 
 void togglePlayback() {
+  final request = ++_playRequest;
   final engine = AudioEngine.instance;
   if (isPlaying.value) {
     isPlaying.value = false;
@@ -310,8 +342,8 @@ void togglePlayback() {
   if (t.id == 0) return;
   isPlaying.value = true;
   if (engine.loadedTrackId != t.id) {
-    engine.loadTrack(t.id, autoplay: true).then((ok) {
-      if (!ok) {
+    engine.loadTrack(t.id, metadata: t, autoplay: true).then((ok) {
+      if (!ok && request == _playRequest) {
         isPlaying.value = false;
         debugPrint('[audio] 无法加载歌曲音频: ${t.title}');
       }
@@ -322,28 +354,44 @@ void togglePlayback() {
 }
 
 void nextTrack() {
-  if (playNextQueue.isNotEmpty) {
-    final t = playNextQueue.removeAt(0);
-    persistQueueSnapshot();
+  final upcoming = playNextQueue.isNotEmpty ? playNextQueue : playbackQueue;
+  if (upcoming.isNotEmpty) {
+    final t = upcoming.removeAt(0);
     playTrack(t);
     return;
   }
   final list = playHistory;
-  if (list.length > 1) {
-    final i = list.indexOf(currentTrack.value);
+  if (list.isNotEmpty) {
+    final current = currentTrack.value;
+    final i = list.indexWhere(
+      (t) => t.identity == current.identity && t.title == current.title,
+    );
+    if (list.length == 1 && i == 0) return;
     if (shuffleEnabled.value) {
-      final pick = DateTime.now().microsecondsSinceEpoch % list.length;
-      playTrack(list[pick]);
+      final count = list.length - (i >= 0 ? 1 : 0);
+      final pick = DateTime.now().microsecondsSinceEpoch % count;
+      playTrack(list[i >= 0 && pick >= i ? pick + 1 : pick]);
     } else {
-      playTrack(list[(i + 1) % list.length]);
+      // Rotate the traversed prefix so promoting the selected song does
+      // not bounce forever between the first two entries.
+      if (i >= 0) {
+        final prefix = list.sublist(0, i + 1);
+        list.removeRange(0, i + 1);
+        list.addAll(prefix);
+      }
+      playTrack(list.first);
     }
   }
 }
 
 void previousTrack() {
   final list = playHistory;
-  if (list.length > 1) {
-    final i = list.indexOf(currentTrack.value);
-    playTrack(list[(i - 1 + list.length) % list.length]);
+  if (list.isNotEmpty) {
+    final current = currentTrack.value;
+    final i = list.indexWhere(
+      (t) => t.identity == current.identity && t.title == current.title,
+    );
+    if (list.length == 1 && i == 0) return;
+    playTrack(list[i <= 0 ? list.length - 1 : i - 1]);
   }
 }

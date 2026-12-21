@@ -21,13 +21,8 @@ class _SearchLandingPageState extends State<SearchLandingPage> {
   void _search(String q) {
     final query = q.trim();
     if (query.isEmpty) return;
-    lastSearchQuery.value = query;
-    final history = _store.s('search.history', '');
-    final list = history.isEmpty ? <String>[] : history.split('\u0001');
-    list.remove(query);
-    list.insert(0, query);
-    _store.set('search.history', list.take(10).join('\u0001'));
-    Navigator.of(context).pushNamed('search_result');
+    _recordSearch(query);
+    Navigator.of(context).pushNamed('search_result', arguments: query);
   }
 
   @override

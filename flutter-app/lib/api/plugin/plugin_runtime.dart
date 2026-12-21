@@ -10,8 +10,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
-import 'package:quickjs/src/native_js_engine.dart'
-    show NativeEngineManager, NativeJsEngine;
+import 'package:quickjs/quickjs.dart' show JsEngine, JsEngineManager;
 
 import '../netease_crypto.dart';
 
@@ -55,8 +54,10 @@ abstract class PluginNetwork {
 }
 
 class HttpPluginNetwork implements PluginNetwork {
-  HttpPluginNetwork({http.Client? client, this.maxResponseBytes = 4 * 1024 * 1024})
-    : _client = client ?? http.Client();
+  HttpPluginNetwork({
+    http.Client? client,
+    this.maxResponseBytes = 4 * 1024 * 1024,
+  }) : _client = client ?? http.Client();
 
   final http.Client _client;
   final int maxResponseBytes;
@@ -76,10 +77,7 @@ class HttpPluginNetwork implements PluginNetwork {
 
   /// Mirrors `NeteaseWireCodec.encodeRequest`: converts the plugin's JSON
   /// payload into the signed form body for api/weapi/eapi modes.
-  static Uint8List? _encodeNeteaseBody(
-    PluginRequest request,
-    Uint8List? raw,
-  ) {
+  static Uint8List? _encodeNeteaseBody(PluginRequest request, Uint8List? raw) {
     if (raw == null) return null;
     final config = request.sdkConfig;
     final mode = config['mode'] ?? 'api';
@@ -114,8 +112,10 @@ class HttpPluginNetwork implements PluginNetwork {
     return Uint8List.fromList(
       utf8.encode(
         fields.entries
-            .map((e) =>
-                '${Uri.encodeComponent(e.key)}=${Uri.encodeComponent(e.value)}')
+            .map(
+              (e) =>
+                  '${Uri.encodeComponent(e.key)}=${Uri.encodeComponent(e.value)}',
+            )
             .join('&'),
       ),
     );
@@ -130,18 +130,13 @@ class HttpPluginNetwork implements PluginNetwork {
     // eapi bodies are either plain JSON or AES(gzip(JSON)); the upstream
     // codec only decrypts when the first non-whitespace byte is neither
     // '{' nor '['.
-    if (bytes.firstWhere(
-      (b) => b > 32,
-      orElse: () => 0,
-    ) == 0x7b ||
+    if (bytes.firstWhere((b) => b > 32, orElse: () => 0) == 0x7b ||
         bytes.firstWhere((b) => b > 32, orElse: () => 0) == 0x5b) {
       return bytes;
     }
     try {
       var decoded = NeteaseCrypto.decryptEApiBytes(bytes);
-      if (decoded.length >= 2 &&
-          decoded[0] == 0x1f &&
-          decoded[1] == 0x8b) {
+      if (decoded.length >= 2 && decoded[0] == 0x1f && decoded[1] == 0x8b) {
         decoded = Uint8List.fromList(gzip.decode(decoded));
       }
       return decoded;
@@ -166,8 +161,8 @@ class HttpPluginNetwork implements PluginNetwork {
     final bodyBytes = request.body == null
         ? null
         : request.bodyEncoding == 'base64'
-            ? base64Decode(request.body!)
-            : utf8.encode(request.body!);
+        ? base64Decode(request.body!)
+        : utf8.encode(request.body!);
     final encodedBody = request.sdk == 'netease.transport'
         ? _encodeNeteaseBody(request, bodyBytes)
         : bodyBytes;
@@ -177,8 +172,7 @@ class HttpPluginNetwork implements PluginNetwork {
         request.method != 'GET' &&
         request.method != 'HEAD') {
       baseRequest.bodyBytes = encodedBody;
-      baseRequest.headers['Content-Type'] =
-          'application/x-www-form-urlencoded';
+      baseRequest.headers['Content-Type'] = 'application/x-www-form-urlencoded';
     }
     final response = await _client.send(baseRequest);
     var bytes = await response.stream.toBytes();
@@ -228,7 +222,7 @@ class SourcePlugin {
   Map<String, String> get storage => _storageSnapshot;
   Map<String, String> _storageSnapshot = const <String, String>{};
 
-  static String _json(Object? value) => jsonEncode(value ?? null);
+  static String _json(Object? value) => jsonEncode(value);
 
   String _contextJson() {
     final random = Random.secure();
@@ -263,28 +257,27 @@ class SourcePlugin {
         'QuickJS native library unavailable: ${QuickJsBootstrap.lastError}',
       );
     }
-    // quickjs keeps a process-wide manager; reusing one avoids leaking
-    // contexts across invocations.
-    final manager = NativeEngineManager();
-    final engine = NativeJsEngine(name: manifest.id);
+    // The public manager owns a worker isolate. Concurrent requests retain
+    // independent runtimes while their network callbacks are in flight.
+    final manager = await JsEngineManager.create();
+    JsEngine? engine;
     try {
-      final loaded = engine.eval('$script\n;\'loaded\';');
-      if (loaded.isError) throw StateError('JS load failed: ${loaded.stderr}');
+      engine = await manager.createEngine(manifest.id);
+      await engine.eval('$script\n;\'loaded\';');
       Object? response;
-      Object? state = null;
+      Object? state;
       for (var hop = 0; hop < 5; hop++) {
-        final invocation = '(function(){'
+        final invocation =
+            '(function(){'
             '"use strict";'
             'const __p = typeof sourcePlugin !== "undefined" '
             '? sourcePlugin : globalThis.sourcePlugin;'
             'if (!__p) throw new Error("Missing sourcePlugin");'
-            'const __r = ${hop == 0
-                ? '__p[${_json(operation)}](${_json(params)},${_contextJson()})'
-                : '__p.onResponse(${_json(operation)},${_json(response)},'
-                    '${_json(state)},${_contextJson()})'} ;'
+            'const __r = ${hop == 0 ? '__p[${_json(operation)}](${_json(params)},${_contextJson()})' : '__p.onResponse(${_json(operation)},${_json(response)},'
+                      '${_json(state)},${_contextJson()})'} ;'
             'return JSON.stringify(__r === undefined ? null : __r);'
             '})()';
-        final evaluated = engine.eval(invocation);
+        final evaluated = await engine.eval(invocation);
         if (evaluated.isError) {
           throw StateError('JS $operation failed: ${evaluated.stderr}');
         }
@@ -305,21 +298,14 @@ class SourcePlugin {
         state = envelope['state'];
         final pluginRequest = PluginRequest(frame);
         response = await network.send(pluginRequest, manifest);
-        if (const bool.fromEnvironment('MEILOX_PLUGIN_DEBUG')) {
-          final body = (response as Map<String, dynamic>?)?['body'];
-          final preview = body is String
-              ? body.substring(0, body.length.clamp(0, 500))
-              : body.toString();
-          // ignore: avoid_print
-          print('PLUGIN hop=$hop ${pluginRequest.method} ${pluginRequest.url} '
-              'sdk=${pluginRequest.sdk} cfg=${pluginRequest.sdkConfig} '
-              'reqbody=${pluginRequest.body} body=$preview');
-        }
       }
       throw StateError('Plugin request limit exceeded for $operation');
     } finally {
-      engine.dispose();
-      manager.dispose();
+      try {
+        await engine?.dispose();
+      } finally {
+        await manager.dispose();
+      }
     }
   }
 }

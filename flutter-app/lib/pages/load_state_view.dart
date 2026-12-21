@@ -1,7 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../design_system/design_system.dart';
-import '../design_system/icons/sf_icon.dart';
 
 /// The four states a network-backed list can be in.
 ///

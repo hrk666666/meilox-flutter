@@ -1,10 +1,14 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter/material.dart' show ReorderableListView;
+import 'package:material_ui/material_ui.dart' show ReorderableListView;
 
+import '../../../api/netease_client.dart';
 import '../../../design_system/design_system.dart';
 import '../../../domain/models.dart';
 import '../../../pages/page_utils.dart';
 import '../../../state/playback_state.dart';
+import '../../../state/settings_store.dart';
+import '../../../pages/track_actions.dart' show shareTrack, downloadTrack;
+import 'sleep_timer_sheet.dart';
 
 /// Port of MeiloX `MoreActionsSheet` (`ui/component/player/component/sheet/
 /// MoreActionsSheet.kt`): a full-height glass sheet titled "更多操作". The
@@ -34,9 +38,9 @@ const List<_MoreActionSpec> _allActions = [
   _MoreActionSpec('download', '下载', 'arrow.down.circle', 6, 4),
   _MoreActionSpec('delete', '删除', 'trash', 1, 9),
   _MoreActionSpec('view_playlist', '查看播放队列', 'list.bullet', 7, 1),
-  _MoreActionSpec('sleep', '定时关闭', 'moon', 3, 2),
-  _MoreActionSpec('pip', '悬浮歌词', 'pip', 4, 1),
-  _MoreActionSpec('bottom_action', '播放界面底部功能', 'switch.2', 4, 4),
+  _MoreActionSpec('sleep', '睡眠定时', 'moon', 3, 2),
+  _MoreActionSpec('pip', '悬浮窗歌词', 'pip', 4, 1),
+  _MoreActionSpec('bottom_action', '播放界面底部标签', 'switch.2', 4, 4),
   _MoreActionSpec('song_info', '歌曲信息', 'info.circle', 4, 1),
   _MoreActionSpec('song_wiki', '歌曲百科', 'book.pages', 5, 1),
   _MoreActionSpec('comment', '查看评论', 'bubble.left.and.bubble.right', 7, 1),
@@ -46,17 +50,18 @@ Future<void> showMoreActionsSheet(BuildContext context, {Track? track}) {
   return GlassModalSheet.show<void>(
     context: context,
     initialState: GlassSheetState.full,
-    detents: const {GlassSheetDetent.large},
+    detents: const {GlassSheetDetent.medium, GlassSheetDetent.large},
     horizontalMargin: 8,
     bottomMargin: 8,
     showDragIndicator: false,
-    surfaceStyle: GlassSurfaceStyle.glass,
-    builder: (ctx) => _MoreActionsSheet(track: track),
+    surfaceStyle: GlassSurfaceStyle.solid,
+    builder: (ctx) => _MoreActionsSheet(host: context, track: track),
   );
 }
 
 class _MoreActionsSheet extends StatefulWidget {
-  const _MoreActionsSheet({this.track});
+  const _MoreActionsSheet({required this.host, this.track});
+  final BuildContext host;
   final Track? track;
 
   @override
@@ -67,6 +72,22 @@ class _MoreActionsSheetState extends State<_MoreActionsSheet> {
   _SortOrder _order = _SortOrder.frequency;
   List<_MoreActionSpec>? _draft;
   List<String> _savedIds = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    final store = SettingsStore.I;
+    _savedIds = store.s('player.moreActions', '').split(',');
+    final mode = store.s('player.moreSort', '');
+    _order =
+        _SortOrder.values.where((e) => e.name == mode).firstOrNull ??
+        _SortOrder.frequency;
+  }
+
+  void _select(_SortOrder order) {
+    setState(() => _order = order);
+    SettingsStore.I.set('player.moreSort', order.name);
+  }
 
   List<_MoreActionSpec> get _sorted {
     switch (_order) {
@@ -97,68 +118,71 @@ class _MoreActionsSheetState extends State<_MoreActionsSheet> {
 
   void _runAction(_MoreActionSpec spec) {
     final track = widget.track ?? currentTrack.value;
-    final nav = Navigator.of(context);
+    final host = widget.host;
+    final nav = Navigator.of(host);
     void dismissThen(VoidCallback fn) {
-      nav.pop();
-      Future<void>.microtask(fn);
+      final route = ModalRoute.of(context);
+      Navigator.of(context).pop();
+      Future<void> followUp() async {
+        if (route != null && host.mounted && route != ModalRoute.of(host)) {
+          await route.completed;
+        }
+        if (host.mounted) fn();
+      }
+
+      followUp();
     }
 
     switch (spec.id) {
       case 'add':
-        dismissThen(() => nav.pushNamed('source/playlist/picker'));
+        dismissThen(
+          () => nav.pushNamed('source/playlist/picker', arguments: track),
+        );
       case 'share':
-        dismissThen(
-          () => showInfoDialog(
-            context,
-            title: '分享',
-            message: '已复制「${track.title}」的分享链接',
-          ),
-        );
+        dismissThen(() => shareTrack(host, track));
       case 'download':
-        dismissThen(
-          () => showInfoDialog(
-            context,
-            title: '下载',
-            message: '开始下载「${track.title}」',
-          ),
-        );
+        dismissThen(() => downloadTrack(host, track));
       case 'delete':
-        dismissThen(
-          () => showInfoDialog(
-            context,
-            title: '删除',
-            message: '已从本地缓存移除「${track.title}」的歌词与封面',
-          ),
-        );
+        dismissThen(() async {
+          String message;
+          try {
+            final removed = await NeteaseClient.removeLyricCache(track.id);
+            message = removed ? '已移除「${track.title}」的本地歌词缓存' : '没有可移除的本地歌词缓存';
+          } catch (_) {
+            message = '未能移除本地歌词缓存';
+          }
+          if (host.mounted) {
+            await showInfoDialog(host, title: '删除', message: message);
+          }
+        });
       case 'view_playlist':
-        dismissThen(() => showPlayerQueueSheet(context));
+        dismissThen(() => showPlayerQueueSheet(host));
       case 'sleep':
-        dismissThen(
-          () => showInfoDialog(
-            context,
-            title: '定时关闭',
-            message: '关闭定时关闭：关闭后不会自动停止播放',
-          ),
-        );
+        dismissThen(() => showSleepTimerSheet(host));
       case 'pip':
         dismissThen(
           () =>
-              showInfoDialog(context, title: '悬浮歌词', message: '当前平台不支持画中画悬浮歌词'),
+              showInfoDialog(host, title: '悬浮窗歌词', message: '当前平台不支持画中画悬浮窗歌词'),
         );
       case 'bottom_action':
         dismissThen(() => nav.pushNamed('setting/play'));
       case 'song_info':
         dismissThen(
           () => showInfoDialog(
-            context,
+            host,
             title: '歌曲信息',
             message: '${track.title}\n${track.artist}\n${track.album}',
           ),
         );
       case 'song_wiki':
-        dismissThen(() => nav.pushNamed('song_wiki'));
+        dismissThen(() => nav.pushNamed('song_wiki', arguments: track.id));
       case 'comment':
-        dismissThen(() => nav.pushNamed('comment'));
+        dismissThen(
+          () => nav.pushNamed(
+            'comment',
+            arguments: (type: 'track', id: track.id),
+          ),
+        );
     }
   }
 
@@ -169,6 +193,20 @@ class _MoreActionsSheetState extends State<_MoreActionsSheet> {
     final secondary = T.secondaryOf(context);
     final accent = T.accentOf(context);
     final editing = _draft;
+    final track = widget.track ?? currentTrack.value;
+    final online = track.id > 0 && track.identity.providerId == 'netease';
+    final actions = _sorted.where(
+      (action) =>
+          online ||
+          !const {
+            'add',
+            'share',
+            'download',
+            'song_wiki',
+            'comment',
+            'delete',
+          }.contains(action.id),
+    );
 
     return Column(
       children: [
@@ -198,7 +236,7 @@ class _MoreActionsSheetState extends State<_MoreActionsSheet> {
               ),
               Expanded(
                 child: Text(
-                  editing != null ? '整理更多操作' : '更多操作',
+                  editing != null ? '编辑顺序' : '更多操作',
                   textAlign: TextAlign.center,
                   style: T
                       .bodyOf(context)
@@ -214,7 +252,12 @@ class _MoreActionsSheetState extends State<_MoreActionsSheet> {
                           behavior: HitTestBehavior.opaque,
                           onTap: () => setState(() {
                             _savedIds = _draft!.map((e) => e.id).toList();
+                            SettingsStore.I.set(
+                              'player.moreActions',
+                              _savedIds.join(','),
+                            );
                             _order = _SortOrder.custom;
+                            SettingsStore.I.set('player.moreSort', _order.name);
                             _draft = null;
                           }),
                           child: Text(
@@ -232,34 +275,31 @@ class _MoreActionsSheetState extends State<_MoreActionsSheet> {
                         alignment: Alignment.center,
                         child: MeiMenuButton(
                           alignment: GlassMenuAlignment.bottomRight,
-                          semanticLabel: '排序',
+                          semanticLabel: '操作排序',
                           entries: [
                             MeiMenuEntry(
-                              '常用优先',
+                              '使用频率',
                               icon: _order == _SortOrder.frequency
                                   ? const SfSymbol('checkmark')
                                   : null,
-                              onTap: () =>
-                                  setState(() => _order = _SortOrder.frequency),
+                              onTap: () => _select(_SortOrder.frequency),
                             ),
                             MeiMenuEntry(
-                              '低风险优先',
+                              '误触风险',
                               icon: _order == _SortOrder.risk
                                   ? const SfSymbol('checkmark')
                                   : null,
-                              onTap: () =>
-                                  setState(() => _order = _SortOrder.risk),
+                              onTap: () => _select(_SortOrder.risk),
                             ),
                             MeiMenuEntry(
-                              '自定义',
+                              '自定义顺序',
                               icon: _order == _SortOrder.custom
                                   ? const SfSymbol('checkmark')
                                   : null,
-                              onTap: () =>
-                                  setState(() => _order = _SortOrder.custom),
+                              onTap: () => _select(_SortOrder.custom),
                             ),
                             MeiMenuEntry(
-                              '整理更多操作',
+                              '编辑顺序',
                               icon: const SfSymbol('line.3.horizontal'),
                               onTap: () => setState(() => _draft = _sorted),
                             ),
@@ -349,7 +389,7 @@ class _MoreActionsSheetState extends State<_MoreActionsSheet> {
                       padding: EdgeInsets.zero,
                       child: Column(
                         children: [
-                          for (final (i, a) in _sorted.indexed) ...[
+                          for (final (i, a) in actions.indexed) ...[
                             if (i > 0)
                               const GlassDivider(indent: 50, endIndent: 0),
                             GestureDetector(
@@ -376,6 +416,24 @@ class _MoreActionsSheetState extends State<_MoreActionsSheet> {
                                             .copyWith(color: content),
                                       ),
                                     ),
+                                    if (a.id == 'sleep')
+                                      ListenableBuilder(
+                                        listenable: sleepTimer,
+                                        builder: (_, child) =>
+                                            sleepTimer.option == null
+                                            ? const SizedBox.shrink()
+                                            : Padding(
+                                                padding: const EdgeInsets.only(
+                                                  right: 8,
+                                                ),
+                                                child: Text(
+                                                  sleepTimer.label,
+                                                  style: T.rowSubtitleOf(
+                                                    context,
+                                                  ),
+                                                ),
+                                              ),
+                                      ),
                                     SfIcon(
                                       const SfSymbol('chevron.forward'),
                                       size: 14,
@@ -408,7 +466,7 @@ Future<void> showPlayerQueueSheet(BuildContext context) {
     horizontalMargin: 8,
     bottomMargin: 8,
     showDragIndicator: false,
-    surfaceStyle: GlassSurfaceStyle.glass,
+    surfaceStyle: GlassSurfaceStyle.solid,
     builder: (ctx) => _QueueSheet(),
   );
 }
@@ -421,8 +479,30 @@ class _QueueSheet extends StatefulWidget {
 }
 
 class _QueueSheetState extends State<_QueueSheet> {
+  late int _tab = playNextQueue.isNotEmpty
+      ? 0
+      : playbackQueue.isNotEmpty
+      ? 1
+      : 2;
+  List<Track> get _items => [playNextQueue, playbackQueue, playHistory][_tab];
+
+  @override
+  void initState() {
+    super.initState();
+    currentTrack.addListener(_refresh);
+  }
+
+  void _refresh() => setState(() {});
+
+  @override
+  void dispose() {
+    currentTrack.removeListener(_refresh);
+    super.dispose();
+  }
+
   Future<void> _confirmRemove(BuildContext context, int index) async {
-    final t = playHistory[index];
+    final items = _items;
+    final t = items[index];
     final action = await showCupertinoModalPopup<String>(
       context: context,
       builder: (ctx) => CupertinoActionSheet(
@@ -440,17 +520,23 @@ class _QueueSheetState extends State<_QueueSheet> {
         ),
       ),
     );
-    if (action == 'remove') {
-      setState(() => removeHistoryAt(index));
+    if (mounted && action == 'remove') {
+      final currentIndex = index < items.length && identical(items[index], t)
+          ? index
+          : items.indexOf(t);
+      if (currentIndex >= 0) {
+        setState(() {
+          items.removeAt(currentIndex);
+          persistQueueSnapshot();
+        });
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
-    final list = playHistory.isEmpty
-        ? [currentTrack.value]
-        : playHistory.toList();
+    final list = _items.toList();
     final now = currentTrack.value;
     final content = T.contentOf(context);
     final secondary = T.secondaryOf(context);
@@ -466,12 +552,15 @@ class _QueueSheetState extends State<_QueueSheet> {
                 '播放队列',
                 style: T.bodyOf(context).copyWith(fontWeight: FontWeight.w600),
               ),
-              if (playHistory.isNotEmpty)
+              if (list.isNotEmpty)
                 Positioned(
                   left: 8,
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
-                    onTap: () => setState(clearHistory),
+                    onTap: () => setState(() {
+                      _items.clear();
+                      persistQueueSnapshot();
+                    }),
                     child: SizedBox(
                       width: 44,
                       height: 44,
@@ -503,102 +592,128 @@ class _QueueSheetState extends State<_QueueSheet> {
           ),
         ),
         const SizedBox(height: 8),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          child: GlassSegmentedControl(
+            segments: const [
+              GlassSegment(label: '下一首'),
+              GlassSegment(label: '待播放'),
+              GlassSegment(label: '播放历史'),
+            ],
+            selectedIndex: _tab,
+            onSegmentSelected: (i) => setState(() => _tab = i),
+          ),
+        ),
         Expanded(
-          child: ReorderableListView.builder(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            itemCount: list.length,
-            onReorderItem: (oldIndex, newIndex) {
-              if (playHistory.isEmpty) return;
-              setState(() => reorderHistory(oldIndex, newIndex));
-            },
-            itemBuilder: (context, i) {
-              final t = list[i];
-              final selected = t.id == now.id && t.title == now.title;
-              final removable = playHistory.isNotEmpty;
-              return Padding(
-                key: ValueKey('queue_${t.identity.opaqueId}_$i'),
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Row(
-                  children: [
-                    SizedBox(
-                      width: 44,
-                      height: 44,
-                      child: Artwork(
-                        palette: t.palette,
-                        glyph: t.glyph,
-                        radius: 8,
-                        imageUrl: t.artworkUrl,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () {
-                          playTrack(t, autoplay: true);
-                          Navigator.of(context).pop();
-                        },
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              t.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: T
-                                  .bodyOf(context)
-                                  .copyWith(
-                                    fontSize: 15,
-                                    color: selected
-                                        ? T.accentOf(context)
-                                        : content,
-                                    fontWeight: selected
-                                        ? FontWeight.w600
-                                        : FontWeight.w400,
-                                  ),
-                            ),
-                            Text(
-                              t.artist,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: T
-                                  .rowSubtitleOf(context)
-                                  .copyWith(color: secondary),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    if (selected)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
-                        child: SfIcon(
-                          const SfSymbol('waveform'),
-                          size: 18,
-                          color: T.accentOf(context),
-                        ),
-                      ),
-                    if (removable)
-                      GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => _confirmRemove(context, i),
-                        child: SizedBox(
-                          width: 36,
-                          height: 44,
-                          child: Center(
-                            child: SfIcon(
-                              SfSymbols.ellipsis,
-                              size: 18,
-                              color: secondary,
+          child: list.isEmpty
+              ? const Center(child: Text('暂无歌曲'))
+              : ReorderableListView.builder(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  itemCount: list.length,
+                  onReorderItem: (oldIndex, newIndex) {
+                    if (oldIndex >= _items.length || newIndex >= _items.length) {
+                      return;
+                    }
+                    setState(() {
+                      final item = _items.removeAt(oldIndex);
+                      _items.insert(newIndex, item);
+                      persistQueueSnapshot();
+                    });
+                  },
+                  itemBuilder: (context, i) {
+                    final t = list[i];
+                    final selected = t.id == now.id && t.title == now.title;
+                    final removable = list.isNotEmpty;
+                    return Padding(
+                      key: ValueKey('queue_${t.identity.opaqueId}_$i'),
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Row(
+                        children: [
+                          SizedBox(
+                            width: 44,
+                            height: 44,
+                            child: Artwork(
+                              palette: t.palette,
+                              glyph: t.glyph,
+                              radius: 8,
+                              imageUrl: t.artworkUrl,
                             ),
                           ),
-                        ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () {
+                                if (_tab != 2) {
+                                  _items.removeAt(i);
+                                  persistQueueSnapshot();
+                                }
+                                playTrack(t, autoplay: true);
+                                Navigator.of(context).pop();
+                              },
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    t.title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: T
+                                        .bodyOf(context)
+                                        .copyWith(
+                                          fontSize: 15,
+                                          color: selected
+                                              ? T.accentOf(context)
+                                              : content,
+                                          fontWeight: selected
+                                              ? FontWeight.w600
+                                              : FontWeight.w400,
+                                        ),
+                                  ),
+                                  Text(
+                                    t.artist,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: T
+                                        .rowSubtitleOf(context)
+                                        .copyWith(color: secondary),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          if (selected)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                              ),
+                              child: SfIcon(
+                                const SfSymbol('waveform'),
+                                size: 18,
+                                color: T.accentOf(context),
+                              ),
+                            ),
+                          if (removable)
+                            GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () => _confirmRemove(context, i),
+                              child: SizedBox(
+                                width: 36,
+                                height: 44,
+                                child: Center(
+                                  child: SfIcon(
+                                    SfSymbols.ellipsis,
+                                    size: 18,
+                                    color: secondary,
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
-                  ],
+                    );
+                  },
                 ),
-              );
-            },
-          ),
         ),
       ],
     );

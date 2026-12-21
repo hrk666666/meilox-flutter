@@ -267,7 +267,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
       horizontalMargin: 8,
       bottomMargin: 8,
       showDragIndicator: false,
-      surfaceStyle: GlassSurfaceStyle.glass,
+      surfaceStyle: GlassSurfaceStyle.solid,
       builder: (ctx) => _PlaylistOrderSheet(
         tracks: ordered,
         onDone: (ids) => Navigator.of(ctx).pop(ids),
@@ -305,9 +305,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
   }
 
   void _openComments() {
-    _store.set('content.commentId', widget.id);
-    _store.set('content.commentType', 'playlist');
-    Navigator.of(context).pushNamed('comment');
+    Navigator.of(context).pushNamed('comment', arguments: (type: 'playlist', id: widget.id));
   }
 
   Future<void> _saveCover(String cover, String name) async {

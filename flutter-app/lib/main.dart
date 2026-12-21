@@ -6,8 +6,6 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 
-import 'api/music_repository.dart';
-import 'domain/models.dart';
 import 'state/playback_state.dart';
 import 'design_system/navigation/navigation_config.dart';
 import 'app.dart';
@@ -28,8 +26,6 @@ void main() async {
   await SettingsStore.I.load();
   restoreQueueSnapshot();
   restorePlayMode();
-  final savedCookie = SettingsStore.I.s('account.cookie', '');
-  if (savedCookie.isNotEmpty) MusicRepository().client.cookie = savedCookie;
   // Restore the saved theme, unless the screenshot/automation environment
   // explicitly forces dark mode for this launch.
   final forceDark =

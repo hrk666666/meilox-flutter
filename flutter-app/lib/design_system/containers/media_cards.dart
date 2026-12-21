@@ -5,7 +5,6 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import '../../domain/models.dart';
 import '../tokens/tokens.dart';
 import '../surfaces/artwork.dart';
-import '../icons/sf_icon.dart';
 
 /// The large recommendation card on the home feed.
 ///
@@ -17,22 +16,30 @@ import '../icons/sf_icon.dart';
 /// artwork takes 225 and the reflection band the remaining 75. Every band is
 /// positioned explicitly so the rail's constraints cannot compress it.
 class HeroTile extends StatelessWidget {
-  const HeroTile({super.key, required this.card, this.onTap});
+  const HeroTile({
+    super.key,
+    required this.card,
+    this.onTap,
+    this.width = T.heroW,
+    this.height = T.heroH,
+  });
 
   final HeroCard card;
   final VoidCallback? onTap;
+  final double width;
+  final double height;
 
   @override
   Widget build(BuildContext context) {
     // PortraitRecommendCardWidth = 225, PortraitRecommendCardHeight = 300.
-    const clear = T.heroW;
-    const reflection = T.heroH - clear;
+    final clear = width;
+    final reflection = height - clear;
 
     return GestureDetector(
       onTap: onTap,
       child: SizedBox(
-        width: T.heroW,
-        height: T.heroH,
+        width: width,
+        height: height,
         child: ClipRRect(
           borderRadius: BorderRadius.circular(T.rHero),
           child: Column(
@@ -40,7 +47,7 @@ class HeroTile extends StatelessWidget {
             children: [
               // The clear artwork, occupying the top band.
               SizedBox(
-                width: T.heroW,
+                width: width,
                 height: clear,
                 child: Stack(
                   fit: StackFit.expand,
@@ -83,7 +90,7 @@ class HeroTile extends StatelessWidget {
               // The reflection band: the artwork mirrored, with the blur
               // growing towards the bottom, and the caption over it.
               SizedBox(
-                width: T.heroW,
+                width: width,
                 height: reflection,
                 child: Stack(
                   fit: StackFit.expand,
@@ -92,7 +99,7 @@ class HeroTile extends StatelessWidget {
                       child: _ProgressiveReflection(
                         height: clear,
                         bandHeight: reflection,
-                        width: T.heroW,
+                        width: width,
                         child: Artwork(
                           palette: card.palette,
                           glyph: '',
@@ -143,54 +150,53 @@ class _HeroCaption extends StatelessWidget {
 
   final HeroCard card;
 
-  SfSymbol _kindIcon(String kind) {
-    switch (kind) {
-      case '每日推荐':
-        return SfSymbols.calendar;
-      case '心动模式':
-        return SfSymbols.heartFill;
-      default:
-        return SfSymbols.musicNote;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    // Original RecommendCard.kt: Column(align BottomStart, padding 16):
-    // RecommendationDescription (extInfo, white 80%) then title 14sp SemiBold.
     final desc = card.subtitle.isNotEmpty ? card.subtitle : card.kind;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Reference 01-home prints the title first, then the artist line,
-          // both centered on the artwork reflection.
+          if (desc.isNotEmpty || (card.iconUrl?.isNotEmpty ?? false))
+            Row(
+              children: [
+                if (card.iconUrl?.isNotEmpty ?? false)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 4),
+                    child: SizedBox(
+                      width: 14,
+                      height: 14,
+                      child: Artwork(
+                        palette: card.palette,
+                        glyph: '',
+                        imageUrl: card.iconUrl,
+                      ),
+                    ),
+                  ),
+                Expanded(
+                  child: Text(
+                    desc,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: T
+                        .heroSubOf(context)
+                        .copyWith(fontSize: 12, color: const Color(0xCCFFFFFF)),
+                  ),
+                ),
+              ],
+            ),
           Text(
             card.title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
             style: T
                 .heroTitleOf(context)
                 .copyWith(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: const Color(0xFFFFFFFF),
-                ),
-          ),
-          const SizedBox(height: 3),
-          Text(
-            desc,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: T
-                .heroSubOf(context)
-                .copyWith(
-                  fontSize: 14,
-                  color: const Color(0xFFFFFFFF).withValues(alpha: 0.8),
                 ),
           ),
         ],
@@ -214,8 +220,6 @@ class _ProgressiveReflection extends StatelessWidget {
     required this.height,
     required this.bandHeight,
     required this.width,
-    this.maxSigma = 26,
-    this.slices = 6,
   });
 
   final Widget child;
@@ -227,8 +231,8 @@ class _ProgressiveReflection extends StatelessWidget {
   final double bandHeight;
 
   final double width;
-  final double maxSigma;
-  final int slices;
+  static const double maxSigma = 26;
+  static const int slices = 6;
 
   @override
   Widget build(BuildContext context) {
@@ -253,7 +257,7 @@ class _ProgressiveReflection extends StatelessWidget {
       // `T * S`. The result maps the artwork's bottom edge to the band's top
       // and its top edge to the band's bottom.
       transform: Matrix4.identity()
-        ..translate(0.0, height)
+        ..translateByDouble(0, height, 0, 1)
         ..scaleByDouble(1.0, -1.0, 1.0, 1.0),
       child: OverflowBox(
         alignment: Alignment.topCenter,
@@ -304,41 +308,75 @@ class _ProgressiveReflection extends StatelessWidget {
 
 /// The portrait playlist tile used in the horizontal rails (150 wide).
 class PlaylistTile extends StatelessWidget {
-  const PlaylistTile({super.key, required this.playlist, this.onTap});
+  const PlaylistTile({
+    super.key,
+    required this.playlist,
+    this.onTap,
+    this.width = T.coverRail,
+    this.titleLines = 1,
+    this.coverCaption = '',
+  });
 
   final Playlist playlist;
   final VoidCallback? onTap;
+  final double width;
+  final int titleLines;
+  final String coverCaption;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
       child: SizedBox(
-        width: T.coverRail,
+        width: width,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
             SizedBox(
-              width: T.coverRail,
-              height: T.coverRail,
-              child: Artwork(
-                palette: playlist.palette,
-                glyph: playlist.glyph,
-                radius: T.rCover,
-                imageUrl: playlist.coverUrl,
-                glyphStyle: TextStyle(
-                  fontFamily: T.font,
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                  color: const Color(0xFFFFFFFF).withValues(alpha: 0.9),
-                ),
+              width: width,
+              height: width,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Artwork(
+                    palette: playlist.palette,
+                    glyph: playlist.glyph,
+                    radius: T.rCover,
+                    imageUrl: playlist.coverUrl,
+                    glyphStyle: TextStyle(
+                      fontFamily: T.font,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFFFFFFFF).withValues(alpha: 0.9),
+                    ),
+                  ),
+                  if (coverCaption.isNotEmpty)
+                    Positioned(
+                      left: 8,
+                      right: 8,
+                      bottom: 8,
+                      child: Text(
+                        coverCaption,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Color(0xFFFFFFFF),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          shadows: [
+                            Shadow(color: Color(0xCC000000), blurRadius: 5),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
             const SizedBox(height: 8),
             Text(
               playlist.title,
-              maxLines: 1,
+              maxLines: titleLines,
               overflow: TextOverflow.ellipsis,
               style: T.coverTitleOf(context),
             ),

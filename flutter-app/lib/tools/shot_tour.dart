@@ -4,7 +4,6 @@ import 'dart:ui' as ui;
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/painting.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
@@ -36,7 +35,6 @@ class _ShotTourState extends State<ShotTour> {
   final _nav = GlobalKey<NavigatorState>();
   Size _size = const Size(390, 844);
   bool _started = false;
-  String _status = 'starting';
 
   @override
   void initState() {
@@ -238,7 +236,7 @@ class _ShotTourState extends State<ShotTour> {
         RenderObject? cur = target is RenderObject ? target : null;
         while (cur != null) {
           if (identical(cur, ro)) return true;
-          cur = cur.parent as RenderObject?;
+          cur = cur.parent;
         }
       }
       return false;
@@ -445,27 +443,32 @@ class _ShotTourState extends State<ShotTour> {
       if (!mounted) return;
       setState(() => _size = Size(w.toDouble(), h.toDouble()));
       await Future<void>.delayed(const Duration(milliseconds: 500));
-      if (want('menu_theme'))
+      if (want('menu_theme')) {
         await _scene('menu_theme', w, h, 'setting/appearance', () async {
           await _tapText('跟随系统');
         });
-      if (want('menu_theme_color'))
+      }
+      if (want('menu_theme_color')) {
         await _scene('menu_theme_color', w, h, 'setting/appearance', () async {
           await _tapText('默认');
         });
-      if (want('logout_confirm'))
+      }
+      if (want('logout_confirm')) {
         await _scene('logout_confirm', w, h, 'setting/general', () async {
           await _tapText('退出登录');
         });
-      if (want('info_dialog'))
+      }
+      if (want('info_dialog')) {
         await _scene('info_dialog', w, h, 'setting/general', () async {
           await _tapText('网易云音乐链接');
         });
-      if (want('login_sheet'))
+      }
+      if (want('login_sheet')) {
         await _scene('login_sheet', w, h, 'account/login', () async {
           await _tapText('手机号登录');
         });
-      if (want('player_plain'))
+      }
+      if (want('player_plain')) {
         await _scene(
           'player_plain',
           w,
@@ -474,25 +477,31 @@ class _ShotTourState extends State<ShotTour> {
           () async {},
           seedSongForPlayer: true,
         );
-      if (want('home_plain'))
+      }
+      if (want('home_plain')) {
         await _scene('home_plain', w, h, 'home', () async {});
-      if (want('wide_sidebar_open'))
+      }
+      if (want('wide_sidebar_open')) {
         await _scene('wide_sidebar_open', w, h, 'home', () async {
           await Future<void>.delayed(const Duration(milliseconds: 1400));
           await _tapIcon(SfSymbols.sidebarLeft);
           await Future<void>.delayed(const Duration(milliseconds: 420));
         });
-      if (want('setting_plain'))
+      }
+      if (want('setting_plain')) {
         await _scene('setting_plain', w, h, 'setting', () async {});
-      if (want('library_plain'))
+      }
+      if (want('library_plain')) {
         await _scene('library_plain', w, h, 'library', () async {
           await Future<void>.delayed(const Duration(seconds: 3));
         });
-      if (want('playlist_plain'))
+      }
+      if (want('playlist_plain')) {
         await _scene('playlist_plain', w, h, 'playlist', () async {
           await Future<void>.delayed(const Duration(seconds: 5));
         });
-      if (want('player_lyrics_mid'))
+      }
+      if (want('player_lyrics_mid')) {
         await _scene(
           'player_lyrics_mid',
           w,
@@ -517,22 +526,26 @@ class _ShotTourState extends State<ShotTour> {
           seedSongForPlayer: true,
           seedReferenceSong: true,
         );
-      if (want('player_more'))
+      }
+      if (want('player_more')) {
         await _scene('player_more', w, h, 'player', () async {
           await _tapKey('tour_player_more');
         }, seedSongForPlayer: true);
-      if (want('player_queue'))
+      }
+      if (want('player_queue')) {
         await _scene('player_queue', w, h, 'player', () async {
           await _tapKey('tour_player_queue');
         }, seedSongForPlayer: true);
-      if (want('track_album'))
+      }
+      if (want('track_album')) {
         await _scene('track_album', w, h, 'library', () async {
           await Future<void>.delayed(const Duration(milliseconds: 1500));
           await _tapKey('tour_track_menu');
           await Future<void>.delayed(const Duration(milliseconds: 700));
           await _tapText('查看专辑');
         });
-      if (want('track_actions'))
+      }
+      if (want('track_actions')) {
         await _scene('track_actions', w, h, 'library', () async {
           await Future<void>.delayed(const Duration(milliseconds: 1500));
           final ok = await _tapKey('tour_track_menu');
@@ -554,6 +567,7 @@ class _ShotTourState extends State<ShotTour> {
             if (pos != null) await _tapAt(pos);
           }
         });
+      }
       for (final (name, route) in [
         ('appearance', 'setting/appearance'),
         ('home', 'home'),
@@ -562,7 +576,7 @@ class _ShotTourState extends State<ShotTour> {
         ('setting', 'setting'),
         ('playlist', 'playlist'),
       ]) {
-        if (want('scroll_half_$name'))
+        if (want('scroll_half_$name')) {
           await _scene('scroll_half_$name', w, h, route, () async {
             if (name == 'playlist') {
               await Future<void>.delayed(const Duration(seconds: 5));
@@ -572,7 +586,8 @@ class _ShotTourState extends State<ShotTour> {
             final ok = await _scrollToFraction(0.5);
             stderr.writeln('SCENE scroll_half_$name ok=$ok');
           });
-        if (want('scroll_end_$name'))
+        }
+        if (want('scroll_end_$name')) {
           await _scene('scroll_end_$name', w, h, route, () async {
             if (name == 'library') {
               await Future<void>.delayed(const Duration(seconds: 3));
@@ -580,6 +595,7 @@ class _ShotTourState extends State<ShotTour> {
             final ok = await _scrollToFraction(1.0);
             stderr.writeln('SCENE scroll_end_$name ok=$ok');
           });
+        }
       }
     }
     await File('${widget.outDir}/.scenes_done').writeAsString('done');
@@ -645,7 +661,6 @@ class _ShotTourState extends State<ShotTour> {
           if (tracks.isNotEmpty) playTrack(tracks.first);
           await Future<void>.delayed(const Duration(milliseconds: 600));
         }
-        _status = '$route $w x $h';
         Future<Object?>? pushed;
         try {
           pushed = nav.pushNamed(route);
@@ -675,7 +690,6 @@ class _ShotTourState extends State<ShotTour> {
         }
       }
     }
-    _status = 'done';
     await File('${widget.outDir}/.tour_done').writeAsString('done');
   }
 

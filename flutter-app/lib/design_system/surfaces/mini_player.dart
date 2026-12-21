@@ -212,7 +212,7 @@ class MiniPlayer extends StatelessWidget {
           context,
           SfSymbols.bubbleLeftAndBubbleRight,
           size: 18,
-          onPressed: () => Navigator.of(context).pushNamed('comment'),
+          onPressed: () => Navigator.of(context).pushNamed('comment', arguments: (type: 'track', id: track.id)),
         ),
         _iconButton(
           context,

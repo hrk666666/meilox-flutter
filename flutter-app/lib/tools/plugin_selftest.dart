@@ -8,10 +8,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-import '../api/plugin/plugin_loader.dart';
 import '../api/plugin/plugin_manifest.dart';
 import '../api/plugin/plugin_runtime.dart';
 import '../api/plugin/quickjs_bootstrap.dart';

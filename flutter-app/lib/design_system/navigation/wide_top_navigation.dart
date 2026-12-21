@@ -1,9 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
-import '../tokens/device_info.dart';
 import '../tokens/tokens.dart';
-import 'navigation_config.dart';
 import '../icons/sf_icon.dart';
 
 /// The navigation chrome for the wide (tablet / landscape) layout.
@@ -44,7 +42,6 @@ class WideTopNavigation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final device = deviceInfoOf(context);
     final topInset = MediaQuery.paddingOf(context).top;
 
     return SizedBox(

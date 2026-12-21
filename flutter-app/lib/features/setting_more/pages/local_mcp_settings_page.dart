@@ -50,6 +50,7 @@ class LocalMcpSettingsPage extends StatelessWidget {
           title: '本地 MCP 服务',
           children: (context, collapse) => [
             MeiGroup(
+              footer: '仅在受信任的网络中启用。连接使用 HTTP。',
               children: [
                 MeiRow(
                   title: '服务状态',
@@ -96,7 +97,6 @@ class LocalMcpSettingsPage extends StatelessWidget {
                   onChanged: (v) => _s.set('mcp.lan', v),
                 ),
               ],
-              footer: '仅在受信任的网络中启用。连接使用 HTTP。',
             ),
             MeiGroup(
               title: '身份验证',

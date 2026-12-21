@@ -115,10 +115,13 @@ class DownloadService {
   final ValueNotifier<List<DownloadTask>> tasks =
       ValueNotifier<List<DownloadTask>>(const []);
   bool _pumping = false;
+  bool _restored = false;
 
   /// Loads persisted tasks. Anything left `downloading` by a crash resumes as
   /// queued so the queue never stalls on a dead task.
   void restore() {
+    if (_restored) return;
+    _restored = true;
     final raw = SettingsStore.I.s(_key, '');
     if (raw.isEmpty) return;
     try {
@@ -199,6 +202,7 @@ class DownloadService {
     required String quality,
     required String playlistTitle,
   }) async {
+    restore();
     final pending = tasks.value
         .where((t) => t.status != DownloadStatus.failed)
         .map((t) => t.songId)

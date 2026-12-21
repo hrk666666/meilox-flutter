@@ -11,6 +11,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import '../../../api/music_repository.dart';
 import '../../../domain/lyrics.dart';
 import '../../../state/playback_state.dart';
+import '../../../state/settings_store.dart';
 import '../../../playback/audio_engine.dart';
 import '../../../domain/models.dart';
 import '../../../design_system/design_system.dart';
@@ -33,7 +34,28 @@ class _PlayerPageState extends State<PlayerPage> with TickerProviderStateMixin {
 
   double _dragOffset = 0;
   bool _playing = false;
-  bool _favorite = false;
+  String get _favoriteKey {
+    final track = currentTrack.value;
+    return 'favorite.${track.id}.${track.title}';
+  }
+
+  bool get _favorite => SettingsStore.I.b(_favoriteKey, false);
+
+  void _toggleFavorite() {
+    setState(() => SettingsStore.I.toggle(_favoriteKey, false));
+  }
+
+  void _skip({required bool forward}) {
+    final before = currentTrack.value;
+    if (forward) {
+      nextTrack();
+    } else {
+      previousTrack();
+    }
+    if (identical(before, currentTrack.value)) _seekAbsolute(Duration.zero);
+  }
+
+  int _lyricsFocus = 0;
   late bool _showLyrics;
   late bool _tabletDetail;
   bool _lyricsControls = true;
@@ -277,17 +299,7 @@ class _PlayerPageState extends State<PlayerPage> with TickerProviderStateMixin {
 
     void handleHorizontalSwipe(double v) {
       if (v.abs() < 350) return;
-      final list = playHistory;
-      if (list.length > 1) {
-        final i = list.indexOf(currentTrack.value);
-        final next = v < 0
-            ? (i + 1) % list.length
-            : (i - 1 + list.length) % list.length;
-        playTrack(list[next]);
-        setState(() => _progress = 0);
-      } else {
-        setState(() => _progress = v < 0 ? 0 : 0.99);
-      }
+      _skip(forward: v < 0);
     }
 
     final content = isLandscape
@@ -488,7 +500,7 @@ class _PlayerPageState extends State<PlayerPage> with TickerProviderStateMixin {
                           size: 24,
                           hitSize: 34,
                           color: const Color(0xFFFFFFFF).withValues(alpha: 0.8),
-                          onTap: () => setState(() => _favorite = !_favorite),
+                          onTap: _toggleFavorite,
                         ),
                         const SizedBox(width: 12),
                         _PlayerIconButton(
@@ -526,18 +538,7 @@ class _PlayerPageState extends State<PlayerPage> with TickerProviderStateMixin {
                               child: _TransportButton(
                                 icon: SfSymbols.backwardFill,
                                 size: 44,
-                                onTap: () {
-                                  final list = playHistory;
-                                  if (list.length > 1) {
-                                    final i = list.indexOf(currentTrack.value);
-                                    playTrack(
-                                      list[(i - 1 + list.length) % list.length],
-                                    );
-                                    setState(() => _progress = 0);
-                                  } else {
-                                    setState(() => _progress = 0);
-                                  }
-                                },
+                                onTap: () => _skip(forward: false),
                               ),
                             ),
                           ),
@@ -560,16 +561,7 @@ class _PlayerPageState extends State<PlayerPage> with TickerProviderStateMixin {
                               child: _TransportButton(
                                 icon: SfSymbols.forwardFill,
                                 size: 44,
-                                onTap: () {
-                                  final list = playHistory;
-                                  if (list.length > 1) {
-                                    final i = list.indexOf(currentTrack.value);
-                                    playTrack(list[(i + 1) % list.length]);
-                                    setState(() => _progress = 0);
-                                  } else {
-                                    setState(() => _progress = 0);
-                                  }
-                                },
+                                onTap: () => _skip(forward: true),
                               ),
                             ),
                           ),
@@ -737,7 +729,7 @@ class _PlayerPageState extends State<PlayerPage> with TickerProviderStateMixin {
               action(
                 _favorite ? SfSymbols.starFill : SfSymbols.star,
                 24,
-                () => setState(() => _favorite = !_favorite),
+                _toggleFavorite,
               ),
               const SizedBox(width: 12),
               action(
@@ -869,16 +861,7 @@ class _PlayerPageState extends State<PlayerPage> with TickerProviderStateMixin {
         _TransportButton(
           icon: SfSymbols.backwardFill,
           size: iconSize,
-          onTap: () {
-            final list = playHistory;
-            if (list.length > 1) {
-              final i = list.indexOf(currentTrack.value);
-              playTrack(list[(i - 1 + list.length) % list.length]);
-              setState(() => _progress = 0);
-            } else {
-              setState(() => _progress = 0);
-            }
-          },
+          onTap: () => _skip(forward: false),
         ),
         SizedBox(width: compact ? 26 : 34),
         _TransportButton(
@@ -894,16 +877,7 @@ class _PlayerPageState extends State<PlayerPage> with TickerProviderStateMixin {
         _TransportButton(
           icon: SfSymbols.forwardFill,
           size: iconSize,
-          onTap: () {
-            final list = playHistory;
-            if (list.length > 1) {
-              final i = list.indexOf(currentTrack.value);
-              playTrack(list[(i + 1) % list.length]);
-              setState(() => _progress = 0);
-            } else {
-              setState(() => _progress = 0);
-            }
-          },
+          onTap: () => _skip(forward: true),
         ),
       ],
     );
@@ -1045,7 +1019,7 @@ class _PlayerPageState extends State<PlayerPage> with TickerProviderStateMixin {
                     size: 24,
                     hitSize: 34,
                     color: const Color(0xFFFFFFFF).withValues(alpha: 0.8),
-                    onTap: () => setState(() => _favorite = !_favorite),
+                    onTap: _toggleFavorite,
                   ),
                   const SizedBox(width: 8),
                   _PlayerIconButton(
@@ -1310,6 +1284,7 @@ class _PlayerPageState extends State<PlayerPage> with TickerProviderStateMixin {
                               const SizedBox(height: 14),
                               Expanded(
                                 child: LyricsView(
+                                  key: ValueKey(_lyricsFocus),
                                   sheet: _sheet,
                                   position: current,
                                   duration: t.duration,
@@ -1327,36 +1302,18 @@ class _PlayerPageState extends State<PlayerPage> with TickerProviderStateMixin {
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
                                 children: [
-                                  MeiMenuButton(
-                                    semanticLabel: '播放队列',
-                                    alignment: GlassMenuAlignment.bottomLeft,
-                                    triggerBuilder: (context, open) =>
-                                        GestureDetector(
-                                      behavior: HitTestBehavior.opaque,
-                                      onTap: open,
-                                      child: _landscapePageChip(
-                                        icon: SfSymbols.musicNoteList,
-                                        label: '队列',
-                                        selected: false,
-                                        onTap: () {},
-                                      ),
-                                    ),
-                                    entries: [
-                                      for (final item in (playHistory.isEmpty
-                                          ? [t]
-                                          : playHistory.take(8)))
-                                        MeiMenuEntry(
-                                          item.title,
-                                          onTap: () => playTrack(item),
-                                        ),
-                                    ],
+                                  _landscapePageChip(
+                                    icon: SfSymbols.musicNoteList,
+                                    label: '队列',
+                                    selected: false,
+                                    onTap: () => showPlayerQueueSheet(context),
                                   ),
                                   _transportRow(t, compact: true),
                                   _landscapePageChip(
                                     icon: SfSymbols.quoteBubble,
                                     label: '歌词',
                                     selected: true,
-                                    onTap: () {},
+                                    onTap: () => setState(() => _lyricsFocus++),
                                   ),
                                 ],
                               ),
@@ -1409,11 +1366,6 @@ class _PlayerPageState extends State<PlayerPage> with TickerProviderStateMixin {
     );
   }
 
-  String _fmt(Duration d) {
-    final m = d.inMinutes;
-    final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
-    return '$m:$s';
-  }
 
 }
 
@@ -1960,7 +1912,6 @@ class _PlayerIconButton extends StatefulWidget {
     required this.onTap,
     this.color = const Color(0xFFFFFFFF),
     this.hitSize = 48,
-    this.pressedAlpha = 0.6,
     this.selected = false,
   });
 
@@ -1969,7 +1920,6 @@ class _PlayerIconButton extends StatefulWidget {
   final VoidCallback onTap;
   final Color color;
   final double hitSize;
-  final double pressedAlpha;
   final bool selected;
 
   @override
@@ -2001,7 +1951,7 @@ class _PlayerIconButtonState extends State<_PlayerIconButton> {
         child: Center(
           child: AnimatedOpacity(
             duration: const Duration(milliseconds: 80),
-            opacity: (_pressed && !selected) ? widget.pressedAlpha : 1.0,
+            opacity: (_pressed && !selected) ? 0.6 : 1.0,
             child: visual,
           ),
         ),

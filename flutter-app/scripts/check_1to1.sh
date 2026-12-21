@@ -13,7 +13,7 @@ if grep -rnE "GlassBottomBar|GlassSearchableBottomBar|LiquidGlass\(" lib --inclu
   fail "G-05 出现废弃/内部 API：$(head -5 /tmp/g05.txt)"; else pass "G-05 无废弃 API"; fi
 
 # ---- G-02 导出的玻璃符号必须覆盖必需清单 ----
-need="GlassScaffold GlassAppBar GlassTabBar GlassNavigationShell GlassModalSheet GlassDialog GlassMenu GlassPullDownButton GlassPopover GlassToast GlassMorph GlassMaterialize GlassContainer GlassGroupedSection GlassListTile GlassButton GlassIconButton GlassSegmentedControl GlassSlider GlassSwitch GlassTextField GlassSearchBar ProgressiveBlur GlassSurfaceStyle GlassBackdropGroup"
+need="GlassScaffold GlassAppBar GlassTabBar GlassNavigationShell GlassModalSheet GlassDialog GlassMenu GlassPullDownButton GlassPopover GlassToast GlassMorphAnchor GlassMorphController GlassMorphTrigger GlassMaterialize GlassContainer GlassGroupedSection GlassListTile GlassButton GlassIconButton GlassSegmentedControl GlassSlider GlassSwitch GlassTextField GlassSearchBar ProgressiveBlur GlassSurfaceStyle GlassBackdropGroup"
 miss=""
 for s in $need; do grep -q "[[:space:]]$s[,)]\?$" lib/design_system/design_system.dart || grep -q "\b$s\b" lib/design_system/design_system.dart || miss="$miss $s"; done
 [ -z "$miss" ] && pass "G-02 导出白名单完整" || fail "G-02 design_system.dart 缺导出:$miss"

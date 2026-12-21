@@ -54,6 +54,7 @@ class Track {
     this.albumId = 0,
     this.artistId = 0,
     this.artworkUrl,
+    this.localUri,
     this.duration = const Duration(minutes: 3, seconds: 24),
     this.ref,
   });
@@ -72,6 +73,7 @@ class Track {
 
   /// The cover image URL, when the track came from the service.
   final String? artworkUrl;
+  final String? localUri;
   final Duration duration;
 
   /// Provider-scoped identity; falls back to the legacy numeric id.
@@ -114,6 +116,7 @@ class HeroCard {
     required this.art,
     this.artLabel = '',
     this.imageUrl,
+    this.iconUrl,
   });
   final String kind;
   final String title;
@@ -124,6 +127,7 @@ class HeroCard {
 
   /// The real artwork, when the card came from the service.
   final String? imageUrl;
+  final String? iconUrl;
 }
 
 class Artist {

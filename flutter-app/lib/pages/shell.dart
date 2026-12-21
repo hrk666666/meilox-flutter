@@ -1,5 +1,4 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter/foundation.dart';
 
 import '../design_system/navigation/player_route.dart';
 import '../state/playback_state.dart';
@@ -59,16 +58,6 @@ class _AppShellState extends State<AppShell> {
     final tabs = navigationConfig.tabs;
     return barIndex < tabs.length ? tabs[barIndex] : AppTab.home;
   }
-
-  /// The configured tab's position, which is what the bar highlights.
-  int get _barIndex {
-    final tabs = navigationConfig.tabs;
-    final index = tabs.indexWhere((t) => _pageTabs.contains(t) && t == _currentTab);
-    return index < 0 ? 0 : index;
-  }
-
-  AppTab get _currentTab =>
-      _pageTabs.isEmpty ? AppTab.home : _pageTabs[_tab.clamp(0, _pageTabs.length - 1)];
 
   /// Maps the configured tab onto the page that implements it.
   Widget _pageFor(AppTab tab) {
