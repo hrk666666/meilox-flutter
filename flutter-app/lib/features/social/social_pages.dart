@@ -1,6 +1,9 @@
 import 'dart:async';
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter/services.dart' show Clipboard;
+import '../../api/bundled_netease_source.dart';
+import '../../api/music_repository.dart';
+import '../../domain/models.dart';
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import '../../pages/../design_system/design_system.dart';
 import '../../pages/../state/playback_state.dart';
 import '../../pages/../state/settings_store.dart';

@@ -147,7 +147,9 @@ Route<Object?>? appRouteGenerator(RouteSettings settings) {
     // ---- social / messages / misc --------------------------------------
     'private_messages' => (_) => const PrivateMessagesPage(),
     'official_messages' => (_) => const OfficialMessagesPage(),
-    'private_message' => (_) => const PrivateConversationPage(),
+    'private_message' => (_) => PrivateConversationPage(
+      peer: settings.arguments is MessagePeer ? settings.arguments as MessagePeer : null,
+    ),
     'message_contacts' => (_) => const MessageContactsPage(),
     'listen_together' => (_) => const ListenTogetherPage(),
     'song_recognition' => (_) => const SongRecognitionPage(),

@@ -82,3 +82,39 @@ test('song wiki maps a related playlist and empty sections', () => {
   assert.equal(wiki.relatedPlaylists[0].title, 'Favorites');
   assert.equal(wiki.relatedPlaylists[0].id, '23');
 });
+
+test('private history retains chronological messages and shared content', () => {
+  const operation = 'feature.invoke';
+  const context = {
+    apiVersion: 2,
+    config: {sessionType: 'Web', cookie: 'MUSIC_U=fixture'},
+    storage: {},
+    device: {installationId: 'fixture'},
+    secureRandomBase64: randomBytes(256).toString('base64'),
+  };
+  const frame = globalThis.sourcePlugin[operation]({
+    feature: 'messages',
+    action: 'privateMessages',
+    parameters: {userId: '42', before: 1600000000000, limit: 30},
+  }, context);
+  assert.ok(frame.request, frame.error);
+  const payload = JSON.parse(frame.request.body);
+  assert.equal(String(payload.userId), '42');
+  assert.equal(Number(payload.time), 1600000000000);
+  const response = globalThis.sourcePlugin.onResponse(operation, {
+    status: 200,
+    body: JSON.stringify({
+      code: 200,
+      msgs: [
+        {id: 'later', time: 1599999999999, fromUser: {userId: 42, nickname: '联系人'},
+          msg: JSON.stringify({msg: '分享', playlist: {id: 77, name: '测试歌单'}})},
+        {id: 'earlier', time: 1599999990000, fromUser: {userId: 42, nickname: '联系人'},
+          msg: JSON.stringify({msg: '第一条消息'})},
+      ],
+    }),
+  }, frame.state, context);
+  assert.equal(response.error, undefined);
+  assert.deepEqual(response.result.map(message => message.id), ['earlier', 'later']);
+  assert.equal(response.result[1].payload.resource.id, '77');
+  assert.equal(response.result[1].payload.resource.kind, 'Playlist');
+});
