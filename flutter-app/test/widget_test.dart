@@ -1,7 +1,5 @@
 import 'dart:ui' show Size;
 
-import 'package:flutter/widgets.dart' show Scrollable;
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:meilox/app.dart';
 import 'package:meilox/design_system/design_system.dart';
@@ -15,13 +13,7 @@ void main() {
     await tester.pumpWidget(LiquidGlassWidgets.wrap(child: const MeiloxApp()));
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('首页'), findsWidgets);
-    // The section title is below the fold; scroll it into view.
-    await tester.scrollUntilVisible(
-      find.text('推荐歌单').first,
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('推荐歌单'), findsWidgets);
+    expect(find.byType(FadingLargeTitle), findsOneWidget);
   });
 
   testWidgets('the tab bar carries the configured destinations', (
@@ -38,7 +30,9 @@ void main() {
       if (tab == AppTab.search) {
         // Search is the standalone circular extra button beside the pill.
         expect(
-          find.byWidgetPredicate((w) => w is SfIcon && w.symbol == SfSymbols.magnifyingglass),
+          find.byWidgetPredicate(
+            (w) => w is SfIcon && w.symbol == SfSymbols.magnifyingglass,
+          ),
           findsWidgets,
           reason: '缺少搜索按钮',
         );
@@ -70,9 +64,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     await tester.tapAt(
       tester.getCenter(
-        find.byWidgetPredicate(
-          (w) => w is SfIcon && w.symbol == SfSymbols.magnifyingglass,
-        ).first,
+        find
+            .byWidgetPredicate(
+              (w) => w is SfIcon && w.symbol == SfSymbols.magnifyingglass,
+            )
+            .first,
       ),
     );
     await tester.pump();

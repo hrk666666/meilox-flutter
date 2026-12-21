@@ -1,67 +1,129 @@
-/// Data-driven description of the home feed.
-///
-/// Mirrors the upstream `SourceFeedLayout` contract
-/// (`MeiloX/app/src/main/java/com/ljyh/mei/source/api/SourceContent.kt`):
-/// the feed is an ordered list of typed sections, and the page shell only
-/// dispatches each section to its builder. A source plugin (or the built-in
-/// service adapter) decides which sections appear and in what order.
-library;
+import '../../../api/plugin_backed_repository.dart';
+import '../../../domain/models.dart';
 
-/// The section types the home feed can render.
-///
-/// The upstream enum also lists `ALBUMS`, `ARTISTS` and `GRID`; they are
-/// declared here so the model is a faithful mirror, and
-/// `section_builder.dart` renders them once a provider supplies data for
-/// them.
-enum FeedSectionKind { hero, playlists, tracks, albums, artists, grid }
+class HomeFeed {
+  const HomeFeed(this.sections, {this.nextCursor});
+  final List<FeedSection> sections;
+  final String? nextCursor;
 
-/// One section of the feed: a kind, an optional title and an optional fixed
-/// height for horizontal rails.
-class FeedSectionSpec {
-  const FeedSectionSpec({
-    required this.kind,
-    this.title,
-    this.subtitle,
-    this.height,
-    this.limit,
-  });
-
-  final FeedSectionKind kind;
-  final String? title;
-
-  /// Optional caption under the section title (original 01-home shows
-  /// "为你推荐" with "来自网易云音乐" beneath).
-  final String? subtitle;
-  final double? height;
-  final int? limit;
+  factory HomeFeed.fromSource(Object? response) {
+    if (response is! Map<String, dynamic> || response['sections'] is! List) {
+      throw const FormatException('首页数据格式无效');
+    }
+    final cursor = response['nextCursor'];
+    return HomeFeed(
+      [
+            for (final row
+                in (response['sections'] as List)
+                    .whereType<Map<String, dynamic>>())
+              FeedSection.fromSource(row),
+          ]
+          .where(
+            (section) => section.cards.isNotEmpty || section.tracks.isNotEmpty,
+          )
+          .toList(),
+      nextCursor:
+          response['hasMore'] == true && cursor is String && cursor.isNotEmpty
+          ? cursor
+          : null,
+    );
+  }
 }
 
-/// The whole feed: an ordered list of sections.
-class HomeFeed {
-  const HomeFeed(this.sections);
+class FeedSection {
+  const FeedSection({
+    required this.id,
+    required this.title,
+    this.hero = false,
+    this.songs = false,
+    this.cards = const [],
+    this.tracks = const [],
+  });
 
-  final List<FeedSectionSpec> sections;
+  final String id;
+  final String title;
+  final bool hero;
+  final bool songs;
+  final List<FeedCard> cards;
+  final List<Track> tracks;
 
-  /// The default layout used when the service returns the built-in feed.
-  ///
-  /// Order and titles mirror the Android home (`SourceFeedScreen` ->
-  /// `SourceFeedLayout`): hero promos, playlist rail, then the daily track
-  /// list.
-  static const defaultLayout = HomeFeed([
-    FeedSectionSpec(
-      kind: FeedSectionKind.hero,
-      title: '为你推荐',
-      subtitle: '来自网易云音乐',
-      height: 320,
+  factory FeedSection.fromSource(Map<String, dynamic> row) {
+    final items = (row['items'] as List? ?? [])
+        .whereType<Map<String, dynamic>>();
+    final tracks = tracksFromPluginResult({
+      'items': items.where((item) => item['type'] == 'track').toList(),
+    });
+    final cards = (row['cards'] as List? ?? [])
+        .whereType<Map<String, dynamic>>()
+        .map(FeedCard.fromSource)
+        .where((card) => card.title.isNotEmpty)
+        .toList();
+    final layout = row['layout'];
+    return FeedSection(
+      id: row['id']?.toString() ?? '',
+      title: row['title']?.toString() ?? '',
+      hero: layout == 'HERO',
+      songs: layout == 'TRACKS',
+      cards: cards.isNotEmpty
+          ? cards
+          : items.map(FeedCard.fromItem).nonNulls.toList(),
+      tracks: tracks,
+    );
+  }
+}
+
+class FeedCard {
+  const FeedCard({
+    required this.title,
+    required this.target,
+    this.subtitle = '',
+    this.artwork,
+    this.icon,
+    this.caption = '',
+    this.titleLines = 2,
+  });
+
+  final String title;
+  final String subtitle;
+  final String? artwork;
+  final String? icon;
+  final String caption;
+  final int titleLines;
+  final Map<String, dynamic> target;
+
+  factory FeedCard.fromSource(Map<String, dynamic> row) => FeedCard(
+    title: row['title']?.toString() ?? '',
+    subtitle: row['subtitle']?.toString() ?? '',
+    artwork: row['artworkUrl'] as String?,
+    icon: row['iconUrl'] as String?,
+    caption: (row['coverCaptions'] as List? ?? []).whereType<String>().join(
+      '\n',
     ),
-    FeedSectionSpec(
-      kind: FeedSectionKind.playlists,
-      title: '每日推荐',
-      height: 200,
-    ),
-    FeedSectionSpec(kind: FeedSectionKind.albums, title: '新碟上架', height: 200),
-    FeedSectionSpec(kind: FeedSectionKind.artists, title: '热门歌手', height: 178),
-    FeedSectionSpec(kind: FeedSectionKind.tracks, title: '为你精选'),
-    FeedSectionSpec(kind: FeedSectionKind.grid, title: '精选歌单九宫格'),
-  ]);
+    titleLines: row['titleMaxLines'] == 1 ? 1 : 2,
+    target: row['target'] is Map<String, dynamic>
+        ? row['target'] as Map<String, dynamic>
+        : const {},
+  );
+
+  static FeedCard? fromItem(Map<String, dynamic> item) {
+    final type = item['type'];
+    final value = item[type];
+    if (value is! Map<String, dynamic>) return null;
+    final id = value['${type}Id'];
+    final title = value['title'] ?? value['name'];
+    if (id == null || title is! String || title.isEmpty) return null;
+    final artists = (value['artists'] as List? ?? []).whereType<Map>();
+    final subtitle =
+        value['creatorName']?.toString() ??
+        artists.map((artist) => artist['name']).whereType<String>().join(' / ');
+    return FeedCard(
+      title: title,
+      subtitle: subtitle,
+      artwork: value['artworkUrl'] as String?,
+      target: {
+        'kind': 'content',
+        'contentRef': {'type': type, 'contentId': id},
+      },
+    );
+  }
 }

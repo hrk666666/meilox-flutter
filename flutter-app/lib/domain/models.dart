@@ -114,6 +114,7 @@ class HeroCard {
     required this.art,
     this.artLabel = '',
     this.imageUrl,
+    this.iconUrl,
   });
   final String kind;
   final String title;
@@ -124,6 +125,7 @@ class HeroCard {
 
   /// The real artwork, when the card came from the service.
   final String? imageUrl;
+  final String? iconUrl;
 }
 
 class Artist {

@@ -2,121 +2,134 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../../../design_system/design_system.dart';
 import '../../../domain/models.dart';
-import '../../../api/music_repository.dart';
+import '../../../pages/track_actions.dart';
 import '../model/feed_section.dart';
-import 'album_section.dart';
-import 'artist_section.dart';
-import 'grid_section.dart';
-import 'hero_section.dart';
-import 'playlist_section.dart';
-import 'track_section.dart';
 
-/// Everything the home shell has to hand to its sections.
-class HomeSectionContext {
-  const HomeSectionContext({
-    required this.hero,
-    required this.playlists,
-    required this.tracks,
-    required this.albums,
-    required this.artists,
-    required this.gridPlaylists,
-    required this.onOpenEveryday,
-    required this.onOpenPlayer,
-    required this.onOpenPlaylist,
-    required this.onPlayTrack,
-    required this.onShowTrackActions,
-    required this.onOpenAlbum,
-    required this.onOpenArtist,
+const _palette = Palette(
+  Color(0xFF5F6882),
+  Color(0xFF8997B6),
+  Color(0xFF34405B),
+);
+
+class HomeFeedSection extends StatelessWidget {
+  const HomeFeedSection({
+    super.key,
+    required this.section,
+    required this.title,
+    required this.onCard,
+    required this.onPlay,
   });
 
-  final Future<LoadState<List<HeroCard>>> hero;
-  final Future<LoadState<List<Playlist>>> playlists;
-  final Future<LoadState<List<Track>>> tracks;
-  final Future<LoadState<List<Playlist>>> albums;
-  final Future<LoadState<List<Artist>>> artists;
-  final Future<LoadState<List<Playlist>>> gridPlaylists;
-  final VoidCallback onOpenEveryday;
-  final VoidCallback onOpenPlayer;
-  final void Function(Playlist playlist) onOpenPlaylist;
-  final void Function(Track track) onPlayTrack;
-  final void Function(BuildContext context, Track track) onShowTrackActions;
-  final void Function(int id) onOpenAlbum;
-  final void Function(int id) onOpenArtist;
-}
+  final FeedSection section;
+  final String title;
+  final ValueChanged<FeedCard> onCard;
+  final ValueChanged<Track> onPlay;
 
-/// Dispatches one [FeedSectionSpec] to its section builder.
-///
-/// This is the single switch the shell knows about: adding a section type
-/// means adding a case here and a section widget beside it, never editing
-/// the page.
-List<Widget> buildFeedSection(
-  BuildContext context,
-  FeedSectionSpec spec,
-  HomeSectionContext data,
-) {
-  switch (spec.kind) {
-    case FeedSectionKind.hero:
-      return [
-        if (spec.title != null)
-          SectionTitle(spec.title!, subtitle: spec.subtitle),
-        HeroSection(
-          future: data.hero,
-          height: spec.height ?? 300,
-          onOpenEveryday: data.onOpenEveryday,
-          onOpenPlayer: data.onOpenPlayer,
-        ),
-      ];
-    case FeedSectionKind.playlists:
-      return [
-        if (spec.title != null) SectionTitle(spec.title!),
-        PlaylistSection(
-          future: data.playlists,
-          height: spec.height ?? 200,
-          onOpenPlaylist: data.onOpenPlaylist,
-        ),
-      ];
-    case FeedSectionKind.tracks:
-      return [
-        if (spec.title != null) SectionTitle(spec.title!),
-        TrackSection(
-          future: data.tracks,
-          onPlay: data.onPlayTrack,
-          onShowActions: data.onShowTrackActions,
-        ),
-      ];
-    case FeedSectionKind.albums:
-      return [
-        if (spec.title != null) SectionTitle(spec.title!),
-        AlbumSection(
-          future: data.albums,
-          height: spec.height ?? 200,
-          onOpenAlbum: data.onOpenAlbum,
-        ),
-      ];
-    case FeedSectionKind.artists:
-      return [
-        if (spec.title != null) SectionTitle(spec.title!),
-        ArtistSection(
-          future: data.artists,
-          height: spec.height ?? 178,
-          onOpenArtist: data.onOpenArtist,
-        ),
-      ];
-    case FeedSectionKind.grid:
-      return [
-        if (spec.title != null) SectionTitle(spec.title!),
-        GridSection(
-          future: data.gridPlaylists,
-          onOpenPlaylist: (id) => data.onOpenPlaylist(
-            Playlist(
-              id: id,
-              title: '',
-              subtitle: '',
-              palette: const Palette(Color(0xFF000000), Color(0xFF111111)),
-              glyph: '',
+  @override
+  Widget build(BuildContext context) {
+    final wide = deviceInfoOf(context).usesWideLayout;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (title.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Text(
+              title,
+              style: TextStyle(
+                fontFamily: T.font,
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: T.contentOf(context),
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
-        ),
-      ];
+        if (section.songs && section.tracks.isNotEmpty)
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final width = (constraints.maxWidth - 52).clamp(200.0, 480.0);
+              final count = (section.tracks.length / 3).ceil();
+              return SizedBox(
+                height: 3 * T.rowH,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  itemCount: count,
+                  separatorBuilder: (_, _) => SizedBox(width: wide ? 16 : 12),
+                  itemBuilder: (context, page) {
+                    final tracks = section.tracks.skip(page * 3).take(3);
+                    return SizedBox(
+                      width: width,
+                      child: Column(
+                        children: [
+                          for (final track in tracks)
+                            SongTile(
+                              track: track,
+                              trailing: TrackMenuButton(track: track),
+                              onTap: () => onPlay(track),
+                              onLongPress: () =>
+                                  showTrackActions(context, track),
+                              showSeparator: false,
+                            ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              );
+            },
+          )
+        else
+          _cards(wide),
+      ],
+    );
+  }
+
+  Widget _cards(bool wide) {
+    final cardWidth = wide ? 188.8 : 146.0;
+    return SizedBox(
+      height: section.hero ? (wide ? 320 : 300) : cardWidth + 66,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        itemCount: section.cards.length,
+        separatorBuilder: (_, _) =>
+            SizedBox(width: section.hero ? 24 : (wide ? 16 : 12)),
+        itemBuilder: (_, index) {
+          final card = section.cards[index];
+          if (section.hero) {
+            return HeroTile(
+              width: wide ? 240 : 225,
+              height: wide ? 320 : 300,
+              card: HeroCard(
+                kind: '',
+                title: card.title,
+                subtitle: card.subtitle,
+                palette: _palette,
+                art: '',
+                imageUrl: card.artwork,
+                iconUrl: card.icon,
+              ),
+              onTap: () => onCard(card),
+            );
+          }
+          return PlaylistTile(
+            width: cardWidth,
+            titleLines: card.titleLines,
+            coverCaption: card.caption,
+            playlist: Playlist(
+              title: card.title,
+              subtitle: card.subtitle,
+              palette: _palette,
+              glyph: '',
+              coverUrl: card.artwork,
+            ),
+            onTap: () => onCard(card),
+          );
+        },
+      ),
+    );
   }
 }
