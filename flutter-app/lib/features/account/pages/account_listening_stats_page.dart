@@ -28,7 +28,6 @@ class _AccountListeningStatsPageState extends State<AccountListeningStatsPage> {
 
   @override
   Widget build(BuildContext context) {
-    const labels = ['周', '月', '年'];
     return GlassListPage(
       title: '听歌足迹',
       actions: [

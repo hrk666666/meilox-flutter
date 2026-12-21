@@ -18,7 +18,6 @@ void main() {
     final mutations = <String, List<Object?>>{
       'appearance.themeMode': ['system', 'light', 'dark'],
       'theme.color': ['default', 'artwork', 'custom'],
-      'appearance.colorfulBg': [true, false],
       'appearance.colorfulBg': [false, true],
       'appearance.mergeSearch': [false, true],
       'appearance.fixedBottomBar': [false, true],

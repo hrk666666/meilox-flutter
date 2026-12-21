@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter/material.dart'
+import 'package:material_ui/material_ui.dart'
     show ReorderableListView, ReorderableDelayedDragStartListener;
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import '../../api/netease_social.dart';

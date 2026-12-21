@@ -1,5 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter/material.dart' show ReorderableListView;
+import 'package:material_ui/material_ui.dart' show ReorderableListView;
 
 import '../../../api/netease_client.dart';
 import '../../../design_system/design_system.dart';

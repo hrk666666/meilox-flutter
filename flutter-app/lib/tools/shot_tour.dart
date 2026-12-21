@@ -35,7 +35,6 @@ class _ShotTourState extends State<ShotTour> {
   final _nav = GlobalKey<NavigatorState>();
   Size _size = const Size(390, 844);
   bool _started = false;
-  String _status = 'starting';
 
   @override
   void initState() {
@@ -662,7 +661,6 @@ class _ShotTourState extends State<ShotTour> {
           if (tracks.isNotEmpty) playTrack(tracks.first);
           await Future<void>.delayed(const Duration(milliseconds: 600));
         }
-        _status = '$route $w x $h';
         Future<Object?>? pushed;
         try {
           pushed = nav.pushNamed(route);
@@ -692,7 +690,6 @@ class _ShotTourState extends State<ShotTour> {
         }
       }
     }
-    _status = 'done';
     await File('${widget.outDir}/.tour_done').writeAsString('done');
   }
 

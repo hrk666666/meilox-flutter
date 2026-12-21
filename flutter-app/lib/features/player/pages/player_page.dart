@@ -1366,11 +1366,6 @@ class _PlayerPageState extends State<PlayerPage> with TickerProviderStateMixin {
     );
   }
 
-  String _fmt(Duration d) {
-    final m = d.inMinutes;
-    final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
-    return '$m:$s';
-  }
 
 }
 
@@ -1917,7 +1912,6 @@ class _PlayerIconButton extends StatefulWidget {
     required this.onTap,
     this.color = const Color(0xFFFFFFFF),
     this.hitSize = 48,
-    this.pressedAlpha = 0.6,
     this.selected = false,
   });
 
@@ -1926,7 +1920,6 @@ class _PlayerIconButton extends StatefulWidget {
   final VoidCallback onTap;
   final Color color;
   final double hitSize;
-  final double pressedAlpha;
   final bool selected;
 
   @override
@@ -1958,7 +1951,7 @@ class _PlayerIconButtonState extends State<_PlayerIconButton> {
         child: Center(
           child: AnimatedOpacity(
             duration: const Duration(milliseconds: 80),
-            opacity: (_pressed && !selected) ? widget.pressedAlpha : 1.0,
+            opacity: (_pressed && !selected) ? 0.6 : 1.0,
             child: visual,
           ),
         ),
