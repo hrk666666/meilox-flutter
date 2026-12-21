@@ -245,6 +245,7 @@ Map<String, Object?> _trackToJson(Track t) => {
   'albumId': t.albumId,
   'artistId': t.artistId,
   'artworkUrl': t.artworkUrl,
+  'localUri': t.localUri,
   'durationMs': t.duration.inMilliseconds,
   'palette': [t.palette.a.toARGB32(), t.palette.b.toARGB32()],
 };
@@ -267,6 +268,7 @@ Track? _trackFromJson(Object? raw) {
     ),
     glyph: '',
     artworkUrl: raw['artworkUrl'] as String?,
+    localUri: raw['localUri'] as String?,
     duration: Duration(milliseconds: (raw['durationMs'] as num?)?.toInt() ?? 0),
     ref: MediaRef(
       providerId: (refMap['provider'] ?? 'netease').toString(),

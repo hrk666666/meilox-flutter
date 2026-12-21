@@ -461,7 +461,7 @@ class AudioEngine {
       return false;
     }
     if (Platform.isWindows && _winPipe == null) return false;
-    String? target = url;
+    String? target = url ?? metadata?.localUri;
     target ??= await _resolveUrl(trackId);
     if (generation != _loadGeneration || target == null || target.isEmpty) {
       return false;
@@ -493,7 +493,9 @@ class AudioEngine {
     _loadedUrl = target;
     position.value = Duration.zero;
     duration.value = null;
-    await _command(['loadfile', target, 'replace']);
+    final uri = Uri.tryParse(target);
+    final filename = uri?.scheme == 'file' ? uri!.toFilePath() : target;
+    await _command(['loadfile', filename, 'replace']);
     if (generation != _loadGeneration) return false;
     await _command(['set_property', 'pause', !autoplay]);
     if (autoplay) playing.value = true;

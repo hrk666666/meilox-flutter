@@ -110,7 +110,7 @@ internal class AndroidPlaybackBridge(
     private fun load(player: MediaController, call: MethodCall, result: MethodChannel.Result) {
         val url = call.argument<String>("url")?.let(Uri::parse)
         val token = call.argument<Number>("token")
-        if (url == null || url.scheme !in listOf("https", "http") || token == null) {
+        if (url == null || url.scheme !in listOf("https", "http", "content", "file") || token == null) {
             result.success(false)
             return
         }
